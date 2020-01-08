@@ -2,4 +2,4 @@ src/*.ino
 *.bin
 project.properties
 .vscode
-myEvents.h
+src/myEvents.h
