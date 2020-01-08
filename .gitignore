@@ -1,0 +1,4 @@
+src/ES_FrameworkCpp.ino
+*.bin
+project.properties
+.vscode
