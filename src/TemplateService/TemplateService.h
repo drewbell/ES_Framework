@@ -8,8 +8,8 @@
 #define _TEMPLATE_SERVICE_H
 
 #include "Particle.h"
-#include "../ES_FrameworkCpp/ES_Service.h"
-#include "../myEvents.h"
+#include "../src/ES_Service.h"
+#include "../src/myEvents.h"
 
 typedef enum { InitialState, StateA, StateB} TemplateState_t;
 

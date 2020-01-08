@@ -1,4 +1,4 @@
-src/ES_FrameworkCpp.ino
+src/*.ino
 *.bin
 project.properties
 .vscode
