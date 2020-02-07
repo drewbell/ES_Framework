@@ -10,10 +10,13 @@
 
 #include "ES_FrameworkCpp.h"
 #include "TemplateService.h"
+#include "flag.h"
+
+#define EXAMPLE_EVENTS
 
 TemplateService tempy(8);
 Service* services[] = {&tempy};
-ServiceScheduler sched(services, NUM_SERVICES(services), nullptr, 0);
+ServiceScheduler sched(services, NUM_SERVICES(services), nullptr, 0, 0);
 
 // SerialLogHandler logHandler(LOG_LEVEL_WARN /* for non-application msgs */ , {
 //    {"app", LOG_LEVEL_INFO},
@@ -32,7 +35,7 @@ void setup() {
 // loop() runs over and over again, as quickly as it can execute.
 void loop() {
   // The core of your code will likely live here.
-
+  Log.info("LOOOP");
   sched.run();    // TODO(db) try systemThread(enabled) and block with .run
 
 }

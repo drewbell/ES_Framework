@@ -9,7 +9,14 @@
 
 #include "Particle.h"
 #include "ES_FrameworkCpp.h"
-#include "myEvents.h"
+//#include "config/flag.h"
+#include "flag.h"
+
+#ifdef EXAMPLE_EVENTS
+#include "examples/usage/myEvents.h"
+#else 
+#include "../src/myEvents.h"
+#endif
 
 typedef enum { InitialState, StateA, StateB} TemplateState_t;
 

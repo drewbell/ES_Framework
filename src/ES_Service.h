@@ -10,7 +10,14 @@
 
 
 #include "Particle.h"
-#include "myEvents.h"
+#include "flag.h"
+
+#ifdef EXAMPLE_EVENTS
+#include "examples/usage/myEvents.h"
+#else 
+#include "../src/myEvents.h"
+#endif
+
 #include <new>
 
 typedef struct {

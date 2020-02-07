@@ -26,7 +26,8 @@ class ServiceScheduler
 {
   public: 
     ServiceScheduler(Service** services, uint8_t numServices, 
-          EventChecker** eventCheckers, uint8_t numEventCheckers);  
+          EventChecker** eventCheckers, uint8_t numEventCheckers,
+          unsigned runtimeLimit_ms);  
     bool init(void);
     bool run(void);
   
@@ -38,6 +39,8 @@ class ServiceScheduler
     
     EventChecker** _eventCheckers;
     uint8_t _numEventCheckers;
+    
+    unsigned _runtimeLimit_ms;
 };
 
 #endif

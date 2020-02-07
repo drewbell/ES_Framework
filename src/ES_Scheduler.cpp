@@ -11,12 +11,22 @@
 
 #include "ES_Scheduler.h"
 
+/* ServiceScheduler - Contructor
+ * Provide an array of service pointers, the number of services, an array of 
+ * EventCheckers, the number of EventCheckers, and a runtimeLimit_ms. 
+ * The runtimeLimit_ms is the number of seconds that the schedule runs before 
+ * yielding. This lets the particle work in between calls to loop for things
+ * like the cellular connection. If this is not necessary, i.e. a configuration
+ * like SystemThread(ENABLED) is used, runtimeLimit_ms = 0 will not return from
+ * the scheduler.
+ */
 ServiceScheduler::ServiceScheduler(Service** services, uint8_t numServices, 
-          EventChecker** eventCheckers, uint8_t numEventCheckers) :  
+          EventChecker** eventCheckers, uint8_t numEventCheckers, unsigned runtimeLimit_ms = 500) :  
           _services(services), 
           _numServices(numServices),
           _eventCheckers(eventCheckers), 
-          _numEventCheckers(numEventCheckers) {
+          _numEventCheckers(numEventCheckers),
+          _runtimeLimit_ms(runtimeLimit_ms) {
           }
 
 /* ServiceScheduler - Init
@@ -51,12 +61,11 @@ bool ServiceScheduler::init(void){
  * given time. When there are no events, it will then check events. A
  */
 bool ServiceScheduler::run(void){
-    const unsigned runTimeLimit_ms = 500;
     unsigned startTime_ms = millis();
 
     Log.info("Running ServiceScheduler.run()");
     
-    while( (millis() - startTime_ms) < runTimeLimit_ms){
+    while( (millis() - startTime_ms) < _runtimeLimit_ms || _runtimeLimit_ms == 0){
 
         bool eventToProcess = false;
         Service** spp = _services;  
