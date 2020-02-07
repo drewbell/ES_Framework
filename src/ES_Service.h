@@ -10,12 +10,13 @@
 
 
 #include "Particle.h"
-#include "flag.h"
+//#include "../examples/usage/flag.h"
 
 #ifdef EXAMPLE_EVENTS
-#include "examples/usage/myEvents.h"
+#include "../examples/usage/myEvents.h"
 #else 
-#include "../src/myEvents.h"
+//#include "../src/myEvents.h"
+#include "myEvents.h"
 #endif
 
 #include <new>

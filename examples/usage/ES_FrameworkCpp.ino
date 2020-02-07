@@ -10,7 +10,6 @@
 
 #include "ES_FrameworkCpp.h"
 #include "TemplateService.h"
-#include "flag.h"
 
 #define EXAMPLE_EVENTS
 
