@@ -11,11 +11,15 @@
 #include "ES_FrameworkCpp.h"
 #include "TemplateService.h"
 
-#define EXAMPLE_EVENTS
+/* SPECIAl NOTE: 
+ * To compile this example, use the following command:
+ * "particle compile electron examples/usage/ES_FrameworkCpp.ino 
+ *    examples/usage/myEvents.h src"
+ */
 
 TemplateService tempy(8);
 Service* services[] = {&tempy};
-ServiceScheduler sched(services, NUM_SERVICES(services), nullptr, 0, 0);
+ServiceScheduler sched(services, NUM_SERVICES(services), nullptr, 0, 500);
 
 // SerialLogHandler logHandler(LOG_LEVEL_WARN /* for non-application msgs */ , {
 //    {"app", LOG_LEVEL_INFO},
@@ -23,18 +27,13 @@ ServiceScheduler sched(services, NUM_SERVICES(services), nullptr, 0, 0);
 // });
 SerialLogHandler logHandler;
 
-// setup() runs once, when the device is first turned on.
 void setup() {
-  // Put initialization like pinMode and begin functions here.
   sched.init();
   tempy.init();
 
 }
 
-// loop() runs over and over again, as quickly as it can execute.
 void loop() {
-  // The core of your code will likely live here.
-  Log.info("LOOOP");
   sched.run();    // TODO(db) try systemThread(enabled) and block with .run
 
 }
