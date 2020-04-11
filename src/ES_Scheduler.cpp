@@ -64,15 +64,16 @@ bool ServiceScheduler::run(void){
     unsigned startTime_ms = millis();
 
     Log.info("Running ServiceScheduler.run()");
-    
+
+    // TODO convert this to run on SYSTEM_THREAD(Enabled) 
     while( (millis() - startTime_ms) < _runtimeLimit_ms || _runtimeLimit_ms == 0){
 
         bool eventToProcess = false;
         Service** spp = _services;  
         for (int s = 0; s < _numServices; s++){
-            Service* sp = *spp;
-            eventToProcess = sp->hasEvents();
-            if (eventToProcess){
+            Service* sp = *spp;                     // TODO check spp pointer
+            eventToProcess = sp->hasEvents();       // TODO check sp pointer
+            if (eventToProcess){                    // TODO if pointer fail, record increment and go HUAD
                 Log.info("ServiceScheduler: %d event(s) left in Service %d", 
                     eventToProcess, s);
                 ES_Event runResult = sp->runThisService();
@@ -99,6 +100,9 @@ bool ServiceScheduler::run(void){
  * event is found, return to the top to process it and repeat the process. 
  */
 void ServiceScheduler::checkForUserEvents(void){
+
+    // todo check ecpp, ecp for nullptrs, HUAD if they are null, maybe
+    // have an enum'd error that gets set as a status.
     EventChecker** ecpp = _eventCheckers;
     for (int ec = 0; ec < _numEventCheckers; ec++){
         EventChecker* ecp = *ecpp;    

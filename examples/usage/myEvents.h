@@ -1,6 +1,8 @@
 #ifndef _MY_EVENTS_H
 #define _MY_EVENTS_H
 
+#define EXAMPLE_EVENTS
+
 /****************************************************************************/
 // Name/define the events of interest
 // Universal events occupy the lowest entries, followed by user-defined events
