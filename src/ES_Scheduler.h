@@ -32,6 +32,7 @@ class ServiceScheduler
     bool run(void);
   
   private:
+    bool _initResult = false;
     void checkForUserEvents(void);
 
     Service** _services; 

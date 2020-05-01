@@ -12,7 +12,7 @@ bool TemplateService::init(void){
     thisEvent.EventType = ES_INIT;
     result = TemplateService::post(thisEvent);
     currentState = InitialState; 
-    Log.info("Template Service Init Result %d.", result);
+    Log.info("Template Service Init Result (%d)", result);
     return result; 
 }
 
@@ -27,20 +27,20 @@ ES_Event TemplateService::run(ES_Event thisEvent){
                 ES_Event newEvent;
                 newEvent.EventType = ES_TOGGLE_STATES;
                 bool postResult = post(newEvent);
-                Log.info("Template>initPstate post result %d", postResult);
+                Log.trace("<template> initPstate post result %d", postResult);
                 periodicTimer.start();
             }
             break; 
         case StateA: 
             if (thisEvent.EventType == ES_TOGGLE_STATES){
                 currentState = StateB; 
-                Log.info("Toggling to StateB");
+                Log.trace("Toggling to StateB");
             }
             break; 
         case StateB: 
             if (thisEvent.EventType == ES_TOGGLE_STATES){
                 currentState = StateA; 
-                Log.info("Toggling to StateA");
+                Log.trace("Toggling to StateA");
             }
             break;
     }
@@ -53,6 +53,6 @@ ES_Event TemplateService::run(ES_Event thisEvent){
 void TemplateService::postToMyself(void){
     ES_Event thisEvent; 
     thisEvent.EventType = ES_TOGGLE_STATES;
-    Log.info("Template Service: posting event #%d to myself.", thisEvent.EventType);
+    Log.trace("Template Service: posting event #%d to myself.", thisEvent.EventType);
     post(thisEvent);
 }

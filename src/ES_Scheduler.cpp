@@ -36,19 +36,39 @@ ServiceScheduler::ServiceScheduler(Service** services, uint8_t numServices,
  * affirmatively.
  */
 bool ServiceScheduler::init(void){
-    bool overallResult = true;
     Service** spp = _services;
-    Log.info("Scheduler: initing %d services", _numServices);
-    for(int s = 0; s < _numServices; s++){
-        Service* sp = *spp; 
-        bool thisServiceResult = sp->init();
-        Log.info("Service %d Init Result %d, queuePtr = %d.", s, 
-        thisServiceResult, sp->getQueuePtr());
-        overallResult &= thisServiceResult;
-        spp++;
+    Log.info("<schedInit> Initializing %d services", _numServices);
+    bool overallSuccess = true;
+
+    if(spp == nullptr) {
+        Log.error("<schedInit> service array pointer is nullptr");
+        overallSuccess = false;
+    } else { 
+        for(int s = 0; s < _numServices; s++){
+            Service* sp = *spp;
+            
+            if(sp == nullptr) {
+                Log.error("<schedInit> Service %d pointer is nullptr!", s);
+                overallSuccess = false;
+                break;
+            }
+            bool initSuccess = sp->init();
+            Log.info("<schedInit> Service %d Init Result %d, queuePtr = %d.", s, 
+                    initSuccess, sp->getQueuePtr());
+            if(!initSuccess) {
+                overallSuccess = false;
+                break;
+            }
+            spp++;
+        }
     }
-    Log.info("Service Handler Init Result %d.", overallResult);
-    return overallResult;
+    _initResult = overallSuccess;
+    if (_initResult) {
+        Log.info("<schedInit> Init of %d services = SUCCESS!", _numServices);
+    } else {
+        Log.error("<schedInit> Init of %d services = FAILURE!", _numServices);
+    }
+    return _initResult;
 }
 
 /* ServiceScheduler - Run 
@@ -64,16 +84,23 @@ bool ServiceScheduler::run(void){
     unsigned startTime_ms = millis();
 
     Log.info("Running ServiceScheduler.run()");
+    if(!_initResult) {
+        while(1){
+            Log.error("<schedRun> Init failed, scheduler cannot run.");
+            delay(1000);
+        }
+
+    }
 
     // TODO convert this to run on SYSTEM_THREAD(Enabled) 
-    while( (millis() - startTime_ms) < _runtimeLimit_ms || _runtimeLimit_ms == 0){
-
+    //while( (millis() - startTime_ms) < _runtimeLimit_ms || _runtimeLimit_ms == 0){
+    while(1){
         bool eventToProcess = false;
         Service** spp = _services;  
         for (int s = 0; s < _numServices; s++){
-            Service* sp = *spp;                     // TODO check spp pointer
-            eventToProcess = sp->hasEvents();       // TODO check sp pointer
-            if (eventToProcess){                    // TODO if pointer fail, record increment and go HUAD
+            Service* sp = *spp;                     
+            eventToProcess = sp->hasEvents();       
+            if (eventToProcess){                    
                 Log.info("ServiceScheduler: %d event(s) left in Service %d", 
                     eventToProcess, s);
                 ES_Event runResult = sp->runThisService();

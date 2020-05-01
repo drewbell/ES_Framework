@@ -38,7 +38,7 @@ ES_Event Service::runThisService(void){
             _numEntries--;
         }
         
-        Log.info("Posting event #%d.", eventToRun.EventType);
+        Log.info("Running event with EventType = %d.", eventToRun.EventType);
         return run(eventToRun);
     }
 }
@@ -51,7 +51,7 @@ bool Service::post(ES_Event thisEvent){
             _numEntries++;
         }
 
-        Log.info("Posting event #%d.", thisEvent.EventType);
+        Log.info("Posting Event with EventType = %d.", thisEvent.EventType);
         return true;
     } else {
         Log.info("Posting failed, %d entries in %d item queue.", _numEntries,
