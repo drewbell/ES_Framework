@@ -26,7 +26,8 @@ ServiceScheduler::ServiceScheduler(Service** services, uint8_t numServices,
           _numServices(numServices),
           _eventCheckers(eventCheckers), 
           _numEventCheckers(numEventCheckers),
-          _runtimeLimit_ms(runtimeLimit_ms) {
+          _runtimeLimit_ms(runtimeLimit_ms),
+          log("app.sched") {
           }
 
 /* ServiceScheduler - Init
@@ -37,24 +38,24 @@ ServiceScheduler::ServiceScheduler(Service** services, uint8_t numServices,
  */
 bool ServiceScheduler::init(void){
     Service** spp = _services;
-    Log.info("<schedInit> Initializing %d services", _numServices);
+    log.info("<schedInit> Initializing %d services", _numServices);
     bool overallSuccess = true;
 
     if(spp == nullptr) {
-        Log.error("<schedInit> service array pointer is nullptr");
+        log.error("<schedInit> service array pointer is nullptr");
         overallSuccess = false;
     } else { 
         for(int s = 0; s < _numServices; s++){
             Service* sp = *spp;
             
             if(sp == nullptr) {
-                Log.error("<schedInit> Service %d pointer is nullptr!", s);
+                log.error("<schedInit> Service %d pointer is nullptr!", s);
                 overallSuccess = false;
                 break;
             }
             bool initSuccess = sp->init();
-            Log.info("<schedInit> Service %d Init Result %d, queuePtr = %d.", s, 
-                    initSuccess, sp->getQueuePtr());
+            log.info("<schedInit> Service %d Init Result %d, queuePtr = %lu.", s, 
+                    initSuccess, (uint32_t) sp->getQueuePtr());
             if(!initSuccess) {
                 overallSuccess = false;
                 break;
@@ -64,9 +65,9 @@ bool ServiceScheduler::init(void){
     }
     _initResult = overallSuccess;
     if (_initResult) {
-        Log.info("<schedInit> Init of %d services = SUCCESS!", _numServices);
+        log.info("<schedInit> Init of %d services = SUCCESS!", _numServices);
     } else {
-        Log.error("<schedInit> Init of %d services = FAILURE!", _numServices);
+        log.error("<schedInit> Init of %d services = FAILURE!", _numServices);
     }
     return _initResult;
 }
@@ -83,10 +84,10 @@ bool ServiceScheduler::init(void){
 bool ServiceScheduler::run(void){
     unsigned startTime_ms = millis();
 
-    Log.info("Running ServiceScheduler.run()");
+    log.info("Running ServiceScheduler.run()");
     if(!_initResult) {
         while(1){
-            Log.error("<schedRun> Init failed, scheduler cannot run.");
+            log.error("<schedRun> Init failed, scheduler cannot run.");
             delay(1000);
         }
 
@@ -101,11 +102,11 @@ bool ServiceScheduler::run(void){
             Service* sp = *spp;                     
             eventToProcess = sp->hasEvents();       
             if (eventToProcess){                    
-                Log.info("ServiceScheduler: %d event(s) left in Service %d", 
+                log.info("ServiceScheduler: %d event(s) left in Service %d", 
                     eventToProcess, s);
                 ES_Event runResult = sp->runThisService();
                 if (runResult.EventType != ES_NO_EVENT) {
-                    Log.error("Scheduler: Run ERROR, return Event Type %d", 
+                    log.error("Scheduler: Run ERROR, return Event Type %d", 
                             runResult.EventType);
                 } 
                 break;      

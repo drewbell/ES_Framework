@@ -41,6 +41,9 @@ class Service {
     uint8_t _queueSize; 
     uint8_t _currentIndex = 0;
     uint8_t _numEntries = 0; 
+  
+  private: 
+    Logger log;
 
 };
 

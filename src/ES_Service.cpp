@@ -7,7 +7,7 @@
 
 #include "ES_Service.h"
 
-Service::Service(uint8_t queueSize){
+Service::Service(uint8_t queueSize) : log("app.service"){
     _queueSize = queueSize;
     _queuePtr = new ES_Event[_queueSize];
 }
@@ -23,10 +23,10 @@ ES_Event Service::runThisService(void){
 
     // make sure something is in the queue
     if (!_numEntries) {
-        Log.info("No more events in this queue");
+        log.info("No more events in this queue");
         return returnEvent;
     } else if (_queuePtr == nullptr) {
-        Log.error("Queue pointer = nullptr");
+        log.error("Queue pointer = nullptr");
         returnEvent.EventType = ES_ERROR;
         return returnEvent;    
     } else {
@@ -38,7 +38,7 @@ ES_Event Service::runThisService(void){
             _numEntries--;
         }
         
-        Log.info("Running event with EventType = %d.", eventToRun.EventType);
+        log.info("Running event with EventType = %d.", eventToRun.EventType);
         return run(eventToRun);
     }
 }
@@ -51,10 +51,10 @@ bool Service::post(ES_Event thisEvent){
             _numEntries++;
         }
 
-        Log.info("Posting Event with EventType = %d.", thisEvent.EventType);
+        log.info("Posting Event with EventType = %d.", thisEvent.EventType);
         return true;
     } else {
-        Log.info("Posting failed, %d entries in %d item queue.", _numEntries,
+        log.info("Posting failed, %d entries in %d item queue.", _numEntries,
                 _queueSize);
         return false;
     }

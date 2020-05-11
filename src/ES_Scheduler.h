@@ -42,6 +42,8 @@ class ServiceScheduler
     uint8_t _numEventCheckers;
     
     unsigned _runtimeLimit_ms;
+
+    Logger log;
 };
 
 #endif
