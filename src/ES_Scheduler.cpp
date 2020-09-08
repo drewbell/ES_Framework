@@ -98,6 +98,8 @@ bool ServiceScheduler::run(void){
     while(1){
         bool eventToProcess = false;
         Service** spp = _services;  
+
+        // TODO consider bit-checking routine from ME218 framework to find service with event 
         for (int s = 0; s < _numServices; s++){
             Service* sp = *spp;                     
             eventToProcess = sp->hasEvents();       
@@ -118,6 +120,8 @@ bool ServiceScheduler::run(void){
         if(!eventToProcess && _eventCheckers != nullptr && _numEventCheckers > 0){
             checkForUserEvents();
         }
+
+        Particle.process();
     }
     return true;
 }
