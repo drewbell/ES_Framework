@@ -1,7 +1,11 @@
-#ifndef _MY_EVENTS_H
-#define _MY_EVENTS_H
+#ifndef _MY_EVENTS_EXAMPLE_H
+#define _MY_EVENTS_EXAMPLE_H
 
-#define EXAMPLE_EVENTS
+//#define EXAMPLE_EVENTS    // <--- Uncomment this to use the example events,
+                            // otherwise these events can disrupt the library
+                            // client event preprocessing
+
+#ifdef EXAMPLE_EVENTS      
 
 /****************************************************************************/
 // Name/define the events of interest
@@ -15,6 +19,6 @@ typedef enum {  ES_NO_EVENT = 0,
                 ES_TOGGLE_STATES} ES_EventTyp_t ;
 
 
+#endif      // EXAMPLE_EVENTS
 
-
-#endif      // _MY_EVENTS_
+#endif      // _MY_EVENTS_EXAMPLE_H
