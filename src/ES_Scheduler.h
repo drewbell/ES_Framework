@@ -27,7 +27,7 @@ class ServiceScheduler
   public: 
     ServiceScheduler(Service** services, uint8_t numServices, 
           EventChecker** eventCheckers, uint8_t numEventCheckers,
-          unsigned runtimeLimit_ms);  
+          unsigned runtimeLimit_ms = 0);  
     bool init(void);
     bool run(void);
   

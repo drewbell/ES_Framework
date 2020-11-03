@@ -9,8 +9,7 @@
 #include "ES_FrameworkCpp.h"
 #include "TemplateService.h"
 
-SYSTEM_THREAD(ENABLED);   // TODO(db) review to ensure all sections that need
-                          // to be atomic are marked as such
+SYSTEM_THREAD(ENABLED);   
 
 /* SPECIAl NOTE: 
  * To compile this example, use the following command:
@@ -20,12 +19,14 @@ SYSTEM_THREAD(ENABLED);   // TODO(db) review to ensure all sections that need
 
 TemplateService tempy(8);
 Service* services[] = {&tempy};
-ServiceScheduler sched(services, NUM_SERVICES(services), nullptr, 0, 500);
+ServiceScheduler sched(services, NUM_SERVICES(services), nullptr, 0);
+
+// example of a time-limited scheduler to allow other code in Loop() to run
+//ServiceScheduler sched(services, NUM_SERVICES(services), nullptr, 0, 500);  
 
 //SerialLogHandler logHandler;
 SerialLogHandler logHandler(LOG_LEVEL_WARN /* for non-application msgs */ , {
     {"app", LOG_LEVEL_TRACE}
-//    {"app.sht31", LOG_LEVEL_ERROR}
  });
 
 void setup() {
@@ -41,6 +42,7 @@ void setup() {
 }
 
 void loop() {
-  sched.run();    // TODO(db) try systemThread(enabled) and block with .run
-
+  Log.info("Loop: before run.");
+  sched.run();    
+  Log.info("Loop: after run.");
 }

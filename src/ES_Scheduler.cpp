@@ -21,7 +21,7 @@
  * the scheduler.
  */
 ServiceScheduler::ServiceScheduler(Service** services, uint8_t numServices, 
-          EventChecker** eventCheckers, uint8_t numEventCheckers, unsigned runtimeLimit_ms = 500) :  
+          EventChecker** eventCheckers, uint8_t numEventCheckers, unsigned runtimeLimit_ms) :  
           _services(services), 
           _numServices(numServices),
           _eventCheckers(eventCheckers), 
@@ -93,9 +93,7 @@ bool ServiceScheduler::run(void){
 
     }
 
-    // TODO convert this to run on SYSTEM_THREAD(Enabled) 
-    //while( (millis() - startTime_ms) < _runtimeLimit_ms || _runtimeLimit_ms == 0){
-    while(1){
+    while( (millis() - startTime_ms) < _runtimeLimit_ms || !_runtimeLimit_ms){
         bool eventToProcess = false;
         Service** spp = _services;  
 
