@@ -94,16 +94,16 @@ bool ServiceScheduler::run(void){
     }
 
     while( (millis() - startTime_ms) < _runtimeLimit_ms || !_runtimeLimit_ms){
-        bool eventToProcess = false;
+        uint8_t numEventToProcess = 0;
         Service** spp = _services;  
 
         // TODO consider bit-checking routine from ME218 framework to find service with event 
         for (int s = 0; s < _numServices; s++){
             Service* sp = *spp;                     
-            eventToProcess = sp->hasEvents();       
-            if (eventToProcess){                    
+            numEventToProcess = sp->hasEvents();       
+            if (numEventToProcess){                    
                 log.info("ServiceScheduler: %d event(s) left in Service %d", 
-                    eventToProcess, s);
+                    numEventToProcess, s);
                 ES_Event runResult = sp->runThisService();
                 if (runResult.EventType != ES_NO_EVENT) {
                     log.error("Scheduler: Run ERROR, return Event Type %d", 
@@ -115,7 +115,7 @@ bool ServiceScheduler::run(void){
             }
         }
 
-        if(!eventToProcess && _eventCheckers != nullptr && _numEventCheckers > 0){
+        if(!numEventToProcess && _eventCheckers != nullptr && _numEventCheckers > 0){
             checkForUserEvents();
         }
 

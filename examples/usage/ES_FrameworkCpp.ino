@@ -13,20 +13,22 @@ SYSTEM_THREAD(ENABLED);
 
 /* SPECIAl NOTE: 
  * To compile this example, use the following command:
- * "particle compile electron examples/usage/ES_FrameworkCpp.ino 
- *    examples/usage/myEvents.h src --saveTo firmware.bin"
+ * (1) uncomment line 4 in examples/usage/myEvents.h, relating to #define EXAMPLE_EVENTS
+ * (2) particle compile electron examples/usage/ES_FrameworkCpp.ino examples/usage/myEvents.h src --saveTo firmware.bin"
  */
+
+#define NO_CHECKERS_ARR_PTR nullptr
+#define NO_CHECKERS_COUNT 0
 
 TemplateService tempy(8);
 Service* services[] = {&tempy};
-ServiceScheduler sched(services, NUM_SERVICES(services), nullptr, 0);
+ServiceScheduler sched(services, NUM_SERVICES(services), 
+    NO_CHECKERS_ARR_PTR, NO_CHECKERS_COUNT, 1000);
 
-// example of a time-limited scheduler to allow other code in Loop() to run
-//ServiceScheduler sched(services, NUM_SERVICES(services), nullptr, 0, 500);  
-
-//SerialLogHandler logHandler;
 SerialLogHandler logHandler(LOG_LEVEL_WARN /* for non-application msgs */ , {
-    {"app", LOG_LEVEL_TRACE}
+    {"app", LOG_LEVEL_TRACE},
+    {"app.service", LOG_LEVEL_INFO},
+    {"app.sched", LOG_LEVEL_INFO}
  });
 
 void setup() {
@@ -36,9 +38,7 @@ void setup() {
     delay(100);
   }
 
-  sched.init();
-  tempy.init();
-
+  sched.init();   // tempy.init() is called by sched.init()
 }
 
 void loop() {

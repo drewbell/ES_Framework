@@ -15,8 +15,7 @@ typedef enum { InitialState, StateA, StateB} TemplateState_t;
 
 class TemplateService : public Service {
   public:
-    TemplateService(uint8_t queueSize)
-        : Service(queueSize) {}
+    TemplateService(uint8_t queueSize): Service(queueSize) {}
     
     bool init(void);                        /* replacing base class method */
     TemplateState_t queryState(void) { return currentState;}
@@ -26,12 +25,11 @@ class TemplateService : public Service {
 
   private:
     ES_Event run(ES_Event thisEvent);       /* replacing base class method */
-    Timer periodicTimer = Timer(1000, &TemplateService::postToMyself, *this);    
+    Timer periodicTimer = Timer(500, &TemplateService::postToMyself, *this);    
     // add more private methods here 
 
     TemplateState_t currentState; 
     // Add other private variables here
- 
 };
 
 #endif  // _TEMPLATE_SERVICE_H

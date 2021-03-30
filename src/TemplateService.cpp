@@ -35,12 +35,16 @@ ES_Event TemplateService::run(ES_Event thisEvent){
             if (thisEvent.EventType == ES_TOGGLE_STATES){
                 currentState = StateB; 
                 Log.trace("Toggling to StateB");
+            } else if (thisEvent.EventType == ES_FILL_EVENT) {
+                Log.trace("Processing ES_FILL_EVENT %d", thisEvent.EventParam);
             }
             break; 
         case StateB: 
             if (thisEvent.EventType == ES_TOGGLE_STATES){
                 currentState = StateA; 
                 Log.trace("Toggling to StateA");
+            } else if (thisEvent.EventType == ES_FILL_EVENT) {
+                Log.trace("Processing ES_FILL_EVENT %d", thisEvent.EventParam);
             }
             break;
     }
@@ -51,8 +55,44 @@ ES_Event TemplateService::run(ES_Event thisEvent){
 
 /********** OTHER MODULE FUNCTIONS ************************/
 void TemplateService::postToMyself(void){
-    ES_Event thisEvent; 
-    thisEvent.EventType = ES_TOGGLE_STATES;
-    Log.trace("Template Service: posting event #%d to myself.", thisEvent.EventType);
-    post(thisEvent);
+    static uint8_t count = 1;
+    ES_Event thisEvent;
+
+    SINGLE_THREADED_BLOCK() {
+
+        // every 10 toggles, pack the queue
+        bool packQueue = !(count % 10);
+        if (packQueue) {
+            uint8_t fillEventsToPackQueue = queue.getCapacity() - queue.size();
+            Log.trace("Template Service: Posting %d events to pack the service queue", 
+                    fillEventsToPackQueue);
+
+            for (uint8_t i = 0; i < fillEventsToPackQueue - 1; i++) {
+                thisEvent = {ES_FILL_EVENT, i};
+                bool postSuccess = post(thisEvent);
+                Log.trace("Template Service: Posted Event (%d, %ld)", thisEvent.EventType, 
+                        thisEvent.EventParam);
+            }
+        }
+
+        thisEvent = {ES_TOGGLE_STATES, 0};
+        bool postSuccess = post(thisEvent);
+        Log.trace("Template Service: Posted Event (%d, %ld)", thisEvent.EventType, 
+                thisEvent.EventParam);
+        
+        // test to make sure the filled queue complains 
+        if (packQueue) {
+            bool postSuccess = post(thisEvent);
+            if (postSuccess) {
+                Log.error("Queue should have been full be accepted another event");
+                while(1) {
+                    Log.error("Queue pack failure");
+                    delay(1000); // huddle up and die
+                };   
+            } else {
+                Log.trace("Queue rightfully rejected the event from the full queue"); 
+            }
+        }
+        count++;
+    }
 }

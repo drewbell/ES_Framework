@@ -1,7 +1,7 @@
 #ifndef _MY_EVENTS_EXAMPLE_H
 #define _MY_EVENTS_EXAMPLE_H
 
-//#define EXAMPLE_EVENTS    // <--- Uncomment this to use the example events,
+#define EXAMPLE_EVENTS    // <--- Uncomment this to use the example events,
                             // otherwise these events can disrupt the library
                             // client event preprocessing
 
@@ -16,7 +16,8 @@ typedef enum {  ES_NO_EVENT = 0,
                 ES_TIMEOUT, /* signals that the timer has expired */
                 ES_SHORT_TIMEOUT, /* signals that a short timer has expired */
                 /* User-defined events start here */
-                ES_TOGGLE_STATES} ES_EventTyp_t ;
+                ES_TOGGLE_STATES, 
+                ES_FILL_EVENT} ES_EventTyp_t ;
 
 
 #endif      // EXAMPLE_EVENTS

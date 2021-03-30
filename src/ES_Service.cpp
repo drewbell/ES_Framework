@@ -7,25 +7,17 @@
 
 #include "ES_Service.h"
 
-Service::Service(uint8_t queueSize) : log("app.service"){
-    _queueSize = queueSize;
-    _queuePtr = new ES_Event[_queueSize];
-}
-
-Service::~Service(void){
-    delete[] _queuePtr;
-    _queuePtr= nullptr;
-}
+Service::Service(uint8_t queueSize) : queue(queueSize), log("app.service") {}
 
 ES_Event Service::runThisService(void){
     ES_Event returnEvent; 
     returnEvent.EventType = ES_NO_EVENT;
 
     // make sure something is in the queue
-    if (!_numEntries) {
+    if (queue.isEmpty()) {
         log.info("No more events in this queue");
         return returnEvent;
-    } else if (_queuePtr == nullptr) {
+    } else if (queue.getBufferPtr() == nullptr) {
         log.error("Queue pointer = nullptr");
         returnEvent.EventType = ES_ERROR;
         return returnEvent;    
@@ -33,9 +25,7 @@ ES_Event Service::runThisService(void){
         ES_Event eventToRun;
 
         ATOMIC_BLOCK(){
-            eventToRun = _queuePtr[_currentIndex];   
-            _currentIndex = (_currentIndex + 1) % _queueSize;
-            _numEntries--;
+            queue.dequeue(&eventToRun);
         }
         
         log.info("Running event with EventType = %d.", eventToRun.EventType);
@@ -44,18 +34,30 @@ ES_Event Service::runThisService(void){
 }
 
 bool Service::post(ES_Event thisEvent){
-    if(_numEntries < _queueSize){
-
+    bool retval = false;
+    uint8_t enqueued = 0;
+    if(!queue.isFull()) {
         ATOMIC_BLOCK(){
-            _queuePtr[(_currentIndex + _numEntries) % _queueSize] = thisEvent;
-            _numEntries++;
+            retval = queue.enqueue(thisEvent);
+            enqueued = queue.size();
         }
-
-        log.info("Posting Event with EventType = %d.", thisEvent.EventType);
-        return true;
-    } else {
-        log.info("Posting failed, %d entries in %d item queue.", _numEntries,
-                _queueSize);
-        return false;
     }
+
+    if (retval) { 
+        log.trace("Posting Event with EventType = %d, %d/%d enqueued.", 
+                thisEvent.EventType, enqueued, queue.getCapacity());
+    } else {
+        log.trace("Posting failed, %d entries in %d item queue.", queue.size(), 
+                queue.getCapacity());
+    }
+
+    return retval;
+}
+
+uint8_t Service::hasEvents(void) { 
+    return queue.size(); 
+}
+
+ES_Event* Service::getQueuePtr(void) { 
+    return queue.getBufferPtr();
 }
