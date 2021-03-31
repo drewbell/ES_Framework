@@ -7,6 +7,7 @@
 
 #include "queue.h"
 #include "ES_Event.h"
+#include "myEvents.h"
  
 // Constructor to initialize a queue
 template <class X> Queue<X>::Queue(int size) {

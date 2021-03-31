@@ -10,25 +10,39 @@
 #include "Particle.h"
 #include "ES_FrameworkCpp.h"
 #include "myEvents.h"
+#include "ES_DeferRecall.h"
 
 typedef enum { InitialState, StateA, StateB} TemplateState_t;
 
+// Test Defines: 
+/*
+#define TEST_PACKING
+#define TEST_DEFER
+*/
+
+class DeferralQueue;  // forward declare
+
 class TemplateService : public Service {
   public:
-    TemplateService(uint8_t queueSize): Service(queueSize) {}
+    TemplateService(uint8_t queueSize): Service(queueSize), 
+        deferralQueue(8, &TemplateService::recallPost, *this) {}
     
     bool init(void);                        /* replacing base class method */
     TemplateState_t queryState(void) { return currentState;}
-    void postToMyself(void);
+    bool recallPost(ES_Event thisEvent);
+
     // Add other public methods and variables here
-    
 
   private:
     ES_Event run(ES_Event thisEvent);       /* replacing base class method */
+    bool recallDeferredEventsManually(void);
+    void postToMyself(void);
+
     Timer periodicTimer = Timer(500, &TemplateService::postToMyself, *this);    
     // add more private methods here 
 
     TemplateState_t currentState; 
+    DeferralQueue deferralQueue; 
     // Add other private variables here
 };
 

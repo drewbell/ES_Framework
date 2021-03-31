@@ -33,11 +33,16 @@ ES_Event TemplateService::run(ES_Event thisEvent){
             break; 
         case StateA: 
             if (thisEvent.EventType == ES_TOGGLE_STATES){
-                currentState = StateB; 
                 Log.trace("Toggling to StateB");
+                currentState = StateB; 
+                deferralQueue.recallAll();      // let State B handle the deferred events 
             } else if (thisEvent.EventType == ES_FILL_EVENT) {
-                Log.trace("Processing ES_FILL_EVENT %d", thisEvent.EventParam);
-            }
+                Log.trace("Processing ES_FILL_EVENT %lu", thisEvent.EventParam);
+            } else if (thisEvent.EventType == ES_DEFER_ME_IN_STATE_A) {
+                Log.trace("Processing ES_DEFER_ME_IN_STATE_A");
+                bool deferred = deferralQueue.defer(thisEvent);
+                Log.trace("ES_DEFER_ME_IN_STATE_A deferred=%d", deferred);
+            } 
             break; 
         case StateB: 
             if (thisEvent.EventType == ES_TOGGLE_STATES){
@@ -52,15 +57,23 @@ ES_Event TemplateService::run(ES_Event thisEvent){
     return returnEvent;
 }
 
-
 /********** OTHER MODULE FUNCTIONS ************************/
+// note: for now, this layer is needed for the recall method to a method of the 
+// TemplateService, rather than an inherited Service method
+bool TemplateService::recallPost(ES_Event thisEvent) { 
+    return post(thisEvent); 
+}
+
+// a timer handler used to post events
 void TemplateService::postToMyself(void){
     static uint8_t count = 1;
     ES_Event thisEvent;
+    bool postSuccess = false;
 
     SINGLE_THREADED_BLOCK() {
 
         // every 10 toggles, pack the queue
+        #ifdef TEST_PACKING
         bool packQueue = !(count % 10);
         if (packQueue) {
             uint8_t fillEventsToPackQueue = queue.getCapacity() - queue.size();
@@ -69,24 +82,32 @@ void TemplateService::postToMyself(void){
 
             for (uint8_t i = 0; i < fillEventsToPackQueue - 1; i++) {
                 thisEvent = {ES_FILL_EVENT, i};
-                bool postSuccess = post(thisEvent);
+                postSuccess = post(thisEvent);
                 Log.trace("Template Service: Posted Event (%d, %ld)", thisEvent.EventType, 
                         thisEvent.EventParam);
             }
         }
-
-        thisEvent = {ES_TOGGLE_STATES, 0};
-        bool postSuccess = post(thisEvent);
+        #elif defined(TEST_DEFER)
+        thisEvent = {ES_DEFER_ME_IN_STATE_A, 0};
+        postSuccess = post(thisEvent);
+        postSuccess = post(thisEvent);
         Log.trace("Template Service: Posted Event (%d, %ld)", thisEvent.EventType, 
                 thisEvent.EventParam);
-        
+        #endif
+
+        thisEvent = {ES_TOGGLE_STATES, 0};
+        postSuccess = post(thisEvent);
+        Log.trace("Template Service: Posted Event (%d, %ld)", thisEvent.EventType, 
+                thisEvent.EventParam);
+
+        #ifdef TEST_PACKING     
         // test to make sure the filled queue complains 
         if (packQueue) {
-            bool postSuccess = post(thisEvent);
+            postSuccess = post(thisEvent);
             if (postSuccess) {
-                Log.error("Queue should have been full be accepted another event");
+                Log.error("Queue should have been full, but it accepted another event");
+                Log.error("Queue pack failure");
                 while(1) {
-                    Log.error("Queue pack failure");
                     delay(1000); // huddle up and die
                 };   
             } else {
@@ -94,5 +115,19 @@ void TemplateService::postToMyself(void){
             }
         }
         count++;
+        #endif
+    }
+}
+
+// a function than can be used to recall deferred events manually, rather
+// than relying on deferralQeueue.recallAll()
+bool TemplateService::recallDeferredEventsManually(void) {
+    while(1) {
+        ES_Event thisEvent = deferralQueue.recall(); 
+        if (thisEvent.EventType == ES_NO_EVENT) {
+            break;
+        } else {
+            post(thisEvent);
+        }
     }
 }
