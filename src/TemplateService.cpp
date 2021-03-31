@@ -38,10 +38,10 @@ ES_Event TemplateService::run(ES_Event thisEvent){
                 deferralQueue.recallAll();      // let State B handle the deferred events 
             } else if (thisEvent.EventType == ES_FILL_EVENT) {
                 Log.trace("Processing ES_FILL_EVENT %lu", thisEvent.EventParam);
-            } else if (thisEvent.EventType == ES_DEFER_ME_IN_STATE_A) {
-                Log.trace("Processing ES_DEFER_ME_IN_STATE_A");
+            } else if (thisEvent.EventType == ES_DEFER_EXAMPLE) {
+                Log.trace("Processing ES_DEFER_EXAMPLE");
                 bool deferred = deferralQueue.defer(thisEvent);
-                Log.trace("ES_DEFER_ME_IN_STATE_A deferred=%d", deferred);
+                Log.trace("ES_DEFER_EXAMPLE deferred=%d", deferred);
             } 
             break; 
         case StateB: 
@@ -49,7 +49,7 @@ ES_Event TemplateService::run(ES_Event thisEvent){
                 currentState = StateA; 
                 Log.trace("Toggling to StateA");
             } else if (thisEvent.EventType == ES_FILL_EVENT) {
-                Log.trace("Processing ES_FILL_EVENT %d", thisEvent.EventParam);
+                Log.trace("Processing ES_FILL_EVENT %lu", thisEvent.EventParam);
             }
             break;
     }
@@ -88,7 +88,7 @@ void TemplateService::postToMyself(void){
             }
         }
         #elif defined(TEST_DEFER)
-        thisEvent = {ES_DEFER_ME_IN_STATE_A, 0};
+        thisEvent = {ES_DEFER_EXAMPLE, 0};
         postSuccess = post(thisEvent);
         postSuccess = post(thisEvent);
         Log.trace("Template Service: Posted Event (%d, %ld)", thisEvent.EventType, 

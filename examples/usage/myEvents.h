@@ -18,7 +18,7 @@ typedef enum {  ES_NO_EVENT = 0,
                 /* User-defined events start here */
                 ES_TOGGLE_STATES,
                 ES_FILL_EVENT, 
-                ES_DEFER_ME_IN_STATE_A} ES_EventTyp_t ;
+                ES_DEFER_EXAMPLE} ES_EventTyp_t ;
 
 
 #endif      // EXAMPLE_EVENTS
