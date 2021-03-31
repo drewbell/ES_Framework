@@ -24,9 +24,14 @@ bool DeferralQueue::defer(ES_Event thisEvent){
     return deferred;
 }
 
+/* this is fancy function that automatically posts all of the deferred events
+ * to a function provided in the constructor
+ */
 bool DeferralQueue::recallAll(void){
     ES_Event recalledEvent;
     bool atLeastOneEventRecalled = false;
+    
+    log.trace("events in deferralQueue = %d", queue_.size()); 
 
     while(1) {
         bool eventRecalled = queue_.dequeue(&recalledEvent);
@@ -34,17 +39,30 @@ bool DeferralQueue::recallAll(void){
         if (eventRecalled) {
             log.info("recalledEvent=(%d,%lu)", recalledEvent.EventType, 
                     recalledEvent.EventParam);
-            delay(1000);    // TODO(!) REMOVE
+            // note: recalled events are posted blindly, so they will be dropped
+            // if the receiving service queue is full
             postFunction_(recalledEvent);
-            delay(1000);    // TODO(!) REMOVE
-            log.info("after postFunction_");
             atLeastOneEventRecalled = true;
         } else {
             log.info("No event recalled, ending recall");
             break;
         }
     }
-    log.info("leaving recallAll(), atLeastOneEventRecalled=%d", atLeastOneEventRecalled);
+    log.trace("leaving recallAll(), atLeastOneEventRecalled=%d", atLeastOneEventRecalled);
 
     return atLeastOneEventRecalled;
+}
+
+/* this is a basic method to manually recall Events one-by-one
+ */
+ES_Event DeferralQueue::recall(void) {
+    ES_Event thisEvent; 
+
+    if (queue_.dequeue(&thisEvent)) {
+        log.info("recalled thisEvent=%d,%lu", thisEvent.EventType, thisEvent.EventParam);
+    } else {
+        thisEvent = {ES_NO_EVENT, 0};
+    }
+
+    return thisEvent;
 }

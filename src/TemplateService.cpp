@@ -57,8 +57,14 @@ ES_Event TemplateService::run(ES_Event thisEvent){
     return returnEvent;
 }
 
-
 /********** OTHER MODULE FUNCTIONS ************************/
+// note: for now, this layer is needed for the recall method to a method of the 
+// TemplateService, rather than an inherited Service method
+bool TemplateService::recallPost(ES_Event thisEvent) { 
+    return post(thisEvent); 
+}
+
+// a timer handler used to post events
 void TemplateService::postToMyself(void){
     static uint8_t count = 1;
     ES_Event thisEvent;
@@ -71,7 +77,6 @@ void TemplateService::postToMyself(void){
         bool packQueue = !(count % 10);
         if (packQueue) {
             uint8_t fillEventsToPackQueue = queue.getCapacity() - queue.size();
-            fillEventsToPackQueue = 2;
             Log.trace("Template Service: Posting %d events to pack the service queue", 
                     fillEventsToPackQueue);
 
@@ -82,8 +87,9 @@ void TemplateService::postToMyself(void){
                         thisEvent.EventParam);
             }
         }
-        #else
+        #elif defined(TEST_DEFER)
         thisEvent = {ES_DEFER_ME_IN_STATE_A, 0};
+        postSuccess = post(thisEvent);
         postSuccess = post(thisEvent);
         Log.trace("Template Service: Posted Event (%d, %ld)", thisEvent.EventType, 
                 thisEvent.EventParam);
@@ -97,8 +103,9 @@ void TemplateService::postToMyself(void){
         #ifdef TEST_PACKING     
         // test to make sure the filled queue complains 
         if (packQueue) {
+            postSuccess = post(thisEvent);
             if (postSuccess) {
-                Log.error("Queue should have been full be accepted another event");
+                Log.error("Queue should have been full, but it accepted another event");
                 Log.error("Queue pack failure");
                 while(1) {
                     delay(1000); // huddle up and die
@@ -112,6 +119,15 @@ void TemplateService::postToMyself(void){
     }
 }
 
-bool TemplateService::recallPost(ES_Event thisEvent) { 
-    post(thisEvent); 
+// a function than can be used to recall deferred events manually, rather
+// than relying on deferralQeueue.recallAll()
+bool TemplateService::recallDeferredEventsManually(void) {
+    while(1) {
+        ES_Event thisEvent = deferralQueue.recall(); 
+        if (thisEvent.EventType == ES_NO_EVENT) {
+            break;
+        } else {
+            post(thisEvent);
+        }
+    }
 }

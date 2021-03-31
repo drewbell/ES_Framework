@@ -8,13 +8,10 @@
 #ifndef _ES_DEFER_RECALL_H
 #define _ES_DEFER_RECALL_H
 
-
 #include "Particle.h"
 #include "ES_Service.h"
 #include "ES_Event.h"
 #include "queue.h"
-
-//class Service;    // forward declare
 
 class DeferralQueue {
   public:
@@ -27,15 +24,16 @@ class DeferralQueue {
     //DeferralQueue(uint8_t queueSize, bool (*postFunctionPtr)(ES_Event));
     //DeferralQueue(uint8_t queueSize, post_fn postFunction);
     DeferralQueue(uint8_t queueSize, post_fn postFunction) : 
-            queue_(queueSize), postFunction_(postFunction), 
-            log("app.defer") {}
-
-    // TODO understand std:move
+            queue_(queueSize), postFunction_(postFunction), log("app.defer") {}
 
     // this templated passing of a handler allows for an object to pass 
     // its own member as a non-static callback. The same idea is used in the
     // Particle deviceOS for timer callbacks in spark_wiring_timer.h
     // use: DeferralQueue dq(10, &MyClass::callback, *this);    
+    // NOTE: at this time, the handler must be a method of the class passed as 
+    //       the instance, not an inherited method from a superclass. If the 
+    //       desired post function is not a direct method, simply make a wrapper 
+    //         around the superclass
     template <typename T>
     DeferralQueue(uint8_t queueSize, bool (T::*handler)(ES_Event), T& instance) : 
         DeferralQueue(queueSize, std::bind(handler, &instance, std::placeholders::_1)) {}
@@ -43,10 +41,10 @@ class DeferralQueue {
     bool init(void);
     bool defer(ES_Event thisEvent);
     bool recallAll(void);
+    ES_Event recall(void);    // manual recall
   
   private: 
     EventQueue queue_;
-    //bool (*servicePostFunction)(ES_Event) = NULL;
     post_fn postFunction_;
 
     Logger log;
