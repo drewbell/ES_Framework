@@ -36,6 +36,7 @@ ES_Event TemplateService::run(ES_Event thisEvent){
                 currentState = StateB; 
                 Log.trace("Toggling to StateB");
             } else if (thisEvent.EventType == ES_FILL_EVENT) {
+                //deferralQueue
                 Log.trace("Processing ES_FILL_EVENT %d", thisEvent.EventParam);
             }
             break; 
@@ -95,4 +96,8 @@ void TemplateService::postToMyself(void){
         }
         count++;
     }
+}
+
+bool TemplateService::recallPost(ES_Event thisEvent) { 
+    post(thisEvent); 
 }
