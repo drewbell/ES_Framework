@@ -9,7 +9,8 @@
 #include "ES_FrameworkCpp.h"
 #include "TemplateService.h"
 
-SYSTEM_THREAD(ENABLED);   
+SYSTEM_THREAD(ENABLED);  
+SYSTEM_MODE(SEMI_AUTOMATIC);
 
 /* SPECIAl NOTE: 
  * To compile this example, use the following command:
@@ -28,15 +29,20 @@ ServiceScheduler sched(services, NUM_SERVICES(services),
 SerialLogHandler logHandler(LOG_LEVEL_WARN /* for non-application msgs */ , {
     {"app", LOG_LEVEL_TRACE},
     {"app.service", LOG_LEVEL_INFO},
-    {"app.sched", LOG_LEVEL_INFO}
+    {"app.sched", LOG_LEVEL_INFO},
+    {"app.defer", LOG_LEVEL_INFO}
  });
 
 void setup() {
   // wait for serial to connect
-  while (millis() < 2000) {
+  while (millis() < 5000) {
     if (Serial.isConnected()) break;
     delay(100);
   }
+  delay(1000);
+  Serial.println();
+  Log.warn("ResetReason=%d, ResetReasonData=%lu", System.resetReason(), 
+      System.resetReasonData());
 
   sched.init();   // tempy.init() is called by sched.init()
 }

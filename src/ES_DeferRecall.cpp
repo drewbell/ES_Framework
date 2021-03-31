@@ -34,13 +34,17 @@ bool DeferralQueue::recallAll(void){
         if (eventRecalled) {
             log.info("recalledEvent=(%d,%lu)", recalledEvent.EventType, 
                     recalledEvent.EventParam);
+            delay(1000);    // TODO(!) REMOVE
             postFunction_(recalledEvent);
+            delay(1000);    // TODO(!) REMOVE
+            log.info("after postFunction_");
             atLeastOneEventRecalled = true;
         } else {
             log.info("No event recalled, ending recall");
             break;
         }
     }
+    log.info("leaving recallAll(), atLeastOneEventRecalled=%d", atLeastOneEventRecalled);
 
     return atLeastOneEventRecalled;
 }

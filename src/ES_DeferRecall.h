@@ -27,7 +27,7 @@ class DeferralQueue {
     //DeferralQueue(uint8_t queueSize, bool (*postFunctionPtr)(ES_Event));
     //DeferralQueue(uint8_t queueSize, post_fn postFunction);
     DeferralQueue(uint8_t queueSize, post_fn postFunction) : 
-            queue_(queueSize), postFunction_(std::move(postFunction)), 
+            queue_(queueSize), postFunction_(postFunction), 
             log("app.defer") {}
 
     // TODO understand std:move
@@ -38,7 +38,7 @@ class DeferralQueue {
     // use: DeferralQueue dq(10, &MyClass::callback, *this);    
     template <typename T>
     DeferralQueue(uint8_t queueSize, bool (T::*handler)(ES_Event), T& instance) : 
-        DeferralQueue(queueSize, std::bind(handler, &instance)) {}
+        DeferralQueue(queueSize, std::bind(handler, &instance, std::placeholders::_1)) {}
     
     bool init(void);
     bool defer(ES_Event thisEvent);
