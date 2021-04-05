@@ -8,6 +8,9 @@
 #ifndef _AMBER_QUEUE_H
 #define _AMBER_QUEUE_H
 
+// Define the default capacity of the queue
+//#define TEST_QUEUE
+
 #ifdef TEST_QUEUE
   // these includes aren't compatible with the particle compiler, so only include
   // them for local testing compiled with g++. Otherwise, include Particle.h
@@ -17,9 +20,6 @@
 #else 
   #include "Particle.h"
 #endif
- 
-// Define the default capacity of the queue
-//#define TEST_QUEUE
 
 #define DEFAULT_QUEUE_SIZE 10
 
@@ -30,14 +30,14 @@ template <class X> class Queue {
     Queue(int size = DEFAULT_QUEUE_SIZE);     // constructor
     ~Queue();  // destructor 
 
-    bool dequeue(X* itemPtr);
-    bool enqueue(X x);
-    bool peek(X* itemPtr);
-    int size(void);
-    int getCapacity(void);
-    bool isEmpty(void);
-    bool isFull(void);
-    inline X* getBufferPtr(void) { return arr; }
+    bool dequeue(X* itemPtr) volatile;
+    bool enqueue(X x) volatile;
+    bool peek(X* itemPtr) volatile;
+    int size(void) volatile;
+    int getCapacity(void) volatile;
+    bool isEmpty(void) volatile;
+    bool isFull(void) volatile;
+    inline X* getBufferPtr(void) volatile { return arr; }
 
   private:
     X *arr;         // array to store queue elements

@@ -30,7 +30,7 @@ class Service {
     
   protected: 
     virtual ES_Event run(ES_Event thisEvent) = 0;   // pure virtual
-    EventQueue queue;
+    volatile EventQueue queue;
   
   private: 
     Logger log;

@@ -28,7 +28,8 @@ ES_Event Service::runThisService(void){
             queue.dequeue(&eventToRun);
         }
         
-        log.info("Running event with EventType = %d.", eventToRun.EventType);
+        log.info("Service running event = %d,%lu.", eventToRun.EventType, 
+                eventToRun.EventParam);
         return run(eventToRun);
     }
 }

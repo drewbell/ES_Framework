@@ -7,7 +7,9 @@
 
 #include "queue.h"
 #include "ES_Event.h"
-#include "myEvents.h"
+#ifndef TEST_QUEUE
+    #include "myEvents.h"
+#endif
  
 // Constructor to initialize a queue
 template <class X> Queue<X>::Queue(int size) {
@@ -23,7 +25,7 @@ template <class X> Queue<X>::~Queue(void) {
 }   
  
 // Utility function to dequeue the front element
-template <class X> bool Queue<X>::dequeue(X* itemPtr) {
+template <class X> bool Queue<X>::dequeue(X* itemPtr) volatile {
     bool retval = false; 
 
     if (!isEmpty()) {   // don't allow underflow (dequeue when no item in queue)
@@ -36,7 +38,7 @@ template <class X> bool Queue<X>::dequeue(X* itemPtr) {
 }
  
 // Utility function to add an item to the queue
-template <class X> bool Queue<X>::enqueue(X item) {
+template <class X> bool Queue<X>::enqueue(X item) volatile {
     bool retval = false; 
 
     // check for queue overflow
@@ -51,7 +53,7 @@ template <class X> bool Queue<X>::enqueue(X item) {
 }
  
 // Utility function to return the front element of the queue
-template <class X> bool Queue<X>::peek(X* itemPtr) {
+template <class X> bool Queue<X>::peek(X* itemPtr) volatile {
     bool retval = false;
 
     if (!isEmpty()) {
@@ -63,22 +65,22 @@ template <class X> bool Queue<X>::peek(X* itemPtr) {
 }
  
 // Utility function to return the size (number of items enqueued) of the queue
-template <class X> int Queue<X>::size(void) {
+template <class X> int Queue<X>::size(void) volatile {
     return count;
 }
 
 // Utility function to return the capacity of the queue
-template <class X> int Queue<X>::getCapacity(void) {
+template <class X> int Queue<X>::getCapacity(void) volatile {
     return capacity;
 }
 
 // Utility function to check if the queue is empty or not
-template <class X> bool Queue<X>::isEmpty(void) {
+template <class X> bool Queue<X>::isEmpty(void) volatile {
     return (size() == 0);
 }
  
 // Utility function to check if the queue is full or not
-template <class X> bool Queue<X>::isFull(void) {
+template <class X> bool Queue<X>::isFull(void) volatile {
     return (size() == capacity);
 }
  
@@ -93,11 +95,15 @@ int main() {
     string peek; 
     
     bool hasElems = q.peek(&peek);
-    cout << "The queue has elements: " << hasElems << endl;
+    cout << "The queue has elements: " << hasElems << endl << endl;
     
+    cout << "The queue has " << q.size() << " element(s)." << endl;
     q.enqueue("a");
+    cout << "The queue has " << q.size() << " element(s)." << endl;
     q.enqueue("b");
+    cout << "The queue has " << q.size() << " element(s)." << endl;
     q.enqueue("c");
+    cout << "The queue has " << q.size() << " element(s)." << endl << endl;
 
     hasElems = q.peek(&peek);
     cout << "The queue has elements: " << hasElems << endl;
