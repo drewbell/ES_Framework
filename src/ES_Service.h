@@ -20,7 +20,6 @@ class Service {
 
     virtual bool init(void) {return true; }   // template function, can be replaced
     bool post(ES_Event thisEvent);
-    //inline bool post(ES_Event thisEvent){ return queue.enqueue(thisEvent); }
     uint8_t hasEvents(void);
     ES_Event* getQueuePtr(void);
     ES_Event runThisService(void);    // this layer allows us to keep the event
