@@ -20,7 +20,7 @@ bool DeferralQueue::defer(ES_Event thisEvent){
     bool deferred = queue_.enqueue(thisEvent);
     log.info("Deferring event=(%d,%lu), result=%d, queue_cap=%d/%d", 
             thisEvent.EventType, thisEvent.EventParam, deferred, 
-            queue_.size(), queue_.getCapacity());
+            queue_.getNumEntries(), queue_.getQueueSize());
     return deferred;
 }
 
@@ -31,7 +31,7 @@ bool DeferralQueue::recallAll(void){
     ES_Event recalledEvent;
     bool atLeastOneEventRecalled = false;
     
-    log.trace("events in deferralQueue = %d", queue_.size()); 
+    log.trace("events in deferralQueue = %d", queue_.getNumEntries()); 
 
     while(1) {
         bool eventRecalled = queue_.dequeue(&recalledEvent);

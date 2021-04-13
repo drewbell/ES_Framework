@@ -16,10 +16,11 @@
 
 class Service {
   public:
-    Service(uint8_t queueSize);
+    Service(uint8_t queueSize, const char* logName);
 
     virtual bool init(void) {return true; }   // template function, can be replaced
     bool post(ES_Event thisEvent);
+    //inline bool post(ES_Event thisEvent){ return queue.enqueue(thisEvent); }
     uint8_t hasEvents(void);
     ES_Event* getQueuePtr(void);
     ES_Event runThisService(void);    // this layer allows us to keep the event
@@ -30,11 +31,10 @@ class Service {
     
   protected: 
     virtual ES_Event run(ES_Event thisEvent) = 0;   // pure virtual
-    volatile EventQueue queue;
+    EventQueue queue;
   
   private: 
     Logger log;
-
 };
 
 #endif

@@ -21,7 +21,7 @@ SYSTEM_MODE(SEMI_AUTOMATIC);
 #define NO_CHECKERS_ARR_PTR nullptr
 #define NO_CHECKERS_COUNT 0
 
-TemplateService tempy(8);
+TemplateService tempy(8, "tempy");
 Service* services[] = {&tempy};
 ServiceScheduler sched(services, NUM_SERVICES(services), 
     NO_CHECKERS_ARR_PTR, NO_CHECKERS_COUNT, 1000);
@@ -30,7 +30,9 @@ SerialLogHandler logHandler(LOG_LEVEL_WARN /* for non-application msgs */ , {
     {"app", LOG_LEVEL_TRACE},
     {"app.service", LOG_LEVEL_INFO},
     {"app.sched", LOG_LEVEL_INFO},
-    {"app.defer", LOG_LEVEL_INFO}
+    {"app.defer", LOG_LEVEL_INFO},
+    {"app.tempy", LOG_LEVEL_INFO},
+    {"tempy", LOG_LEVEL_INFO}
  });
 
 void setup() {
@@ -45,6 +47,7 @@ void setup() {
       System.resetReasonData());
 
   sched.init();   // tempy.init() is called by sched.init()
+  tempy.init();
 }
 
 void loop() {

@@ -15,16 +15,14 @@
 typedef enum { InitialState, StateA, StateB} TemplateState_t;
 
 // Test Defines: 
-/*
 #define TEST_PACKING
-#define TEST_DEFER
-*/
+//#define TEST_DEFER
 
 class DeferralQueue;  // forward declare
 
 class TemplateService : public Service {
   public:
-    TemplateService(uint8_t queueSize): Service(queueSize), 
+    TemplateService(uint8_t queueSize, String logName): Service(queueSize, logName), 
         deferralQueue(8, &TemplateService::recallPost, *this) {}
     
     bool init(void);                        /* replacing base class method */

@@ -76,7 +76,7 @@ void TemplateService::postToMyself(void){
         #ifdef TEST_PACKING
         bool packQueue = !(count % 10);
         if (packQueue) {
-            uint8_t fillEventsToPackQueue = queue.getCapacity() - queue.size();
+            uint8_t fillEventsToPackQueue = queue.getQueueSize() - queue.getNumEntries();
             Log.trace("Template Service: Posting %d events to pack the service queue", 
                     fillEventsToPackQueue);
 
@@ -122,12 +122,15 @@ void TemplateService::postToMyself(void){
 // a function than can be used to recall deferred events manually, rather
 // than relying on deferralQeueue.recallAll()
 bool TemplateService::recallDeferredEventsManually(void) {
+    bool foundAtLeastOneEvent = false;
     while(1) {
         ES_Event thisEvent = deferralQueue.recall(); 
         if (thisEvent.EventType == ES_NO_EVENT) {
             break;
         } else {
             post(thisEvent);
+            foundAtLeastOneEvent = true;
         }
     }
+    return foundAtLeastOneEvent;
 }

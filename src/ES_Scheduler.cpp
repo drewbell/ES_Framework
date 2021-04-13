@@ -53,8 +53,9 @@ bool ServiceScheduler::init(void){
                 overallSuccess = false;
                 break;
             }
-            bool initSuccess = sp->init();
-            log.info("<schedInit> Service %d Init Result %d, queuePtr = %lu.", s, 
+            //bool initSuccess = sp->init();
+            bool initSuccess = true;
+            log.trace("<schedInit> Service %d Init Result %d, queuePtr = 0x%lx.", s, 
                     initSuccess, (uint32_t) sp->getQueuePtr());
             if(!initSuccess) {
                 overallSuccess = false;
@@ -63,6 +64,13 @@ bool ServiceScheduler::init(void){
             spp++;
         }
     }
+
+    if (_eventCheckers != nullptr) {
+        for (int i = 0; i < _numEventCheckers; i++) {
+            log.trace("EventChecker[%d] ptr=%p", i, _eventCheckers[i]);
+        }
+    }
+
     _initResult = overallSuccess;
     if (_initResult) {
         log.info("<schedInit> Init of %d services = SUCCESS!", _numServices);
@@ -94,16 +102,20 @@ bool ServiceScheduler::run(void){
     }
 
     while( (millis() - startTime_ms) < _runtimeLimit_ms || !_runtimeLimit_ms){
-        uint8_t numEventToProcess = 0;
+        uint8_t numEventsToProcess = 0;
         Service** spp = _services;  
 
         // TODO consider bit-checking routine from ME218 framework to find service with event 
         for (int s = 0; s < _numServices; s++){
-            Service* sp = *spp;                     
-            numEventToProcess = sp->hasEvents();       
-            if (numEventToProcess){                    
+            Service* sp = *spp;
+            if (sp == nullptr) {
+                log.error("sp == nullptr for s=%d", s);
+            }
+
+            numEventsToProcess = sp->hasEvents();       
+            if (numEventsToProcess){                    
                 log.info("ServiceScheduler: %d event(s) left in Service %d", 
-                    numEventToProcess, s);
+                    numEventsToProcess, s);
                 ES_Event runResult = sp->runThisService();
                 if (runResult.EventType != ES_NO_EVENT) {
                     log.error("Scheduler: Run ERROR, return Event Type %d", 
@@ -115,7 +127,7 @@ bool ServiceScheduler::run(void){
             }
         }
 
-        if(!numEventToProcess && _eventCheckers != nullptr && _numEventCheckers > 0){
+        if(!numEventsToProcess && _eventCheckers != nullptr && _numEventCheckers > 0){
             checkForUserEvents();
         }
 
@@ -131,7 +143,7 @@ bool ServiceScheduler::run(void){
  */
 void ServiceScheduler::checkForUserEvents(void){
 
-    // todo check ecpp, ecp for nullptrs, HUAD if they are null, maybe
+    // TODO check ecpp, ecp for nullptrs, HUAD if they are null, maybe
     // have an enum'd error that gets set as a status.
     EventChecker** ecpp = _eventCheckers;
     for (int ec = 0; ec < _numEventCheckers; ec++){
