@@ -30,9 +30,9 @@ template <class X> bool Queue<X>::dequeue(X* itemPtr) volatile {
     bool itemDequeued = false; 
 
     if (!isEmpty()) {   // don't allow underflow (dequeue when no item in queue)
-        Log.info("before dequeue ATOMIC_BLOCK, ptr=0x%p", arr);
-        delay(50);
+        #ifndef TEST_QUEUE
         ATOMIC_BLOCK(){
+        #endif
             *itemPtr = arr[1 + currentIndex_];
             currentIndex_++;    // inc the index
 
@@ -42,8 +42,9 @@ template <class X> bool Queue<X>::dequeue(X* itemPtr) volatile {
             }
             --numEntries_;
             itemDequeued = true; 
+        #ifndef TEST_QUEUE
         }
-        Log.info("after dequeue ATOMIC_BLOCK, ptr=0x%p", arr);
+        #endif
     }
     return itemDequeued;
 }
@@ -54,17 +55,15 @@ template <class X> bool Queue<X>::enqueue(X item) volatile {
 
     // check for queue overflow
     if (numEntries_ < queueSize_) {
-        Log.info("before enqueue ATOMIC_BLOCK (i=%d,#=%d,sz=%d,ptr=0x%p)", 
-            currentIndex_, numEntries_, queueSize_, arr);
-        delay(50);
+        #ifndef TEST_QUEUE
         ATOMIC_BLOCK(){
+        #endif
             arr[1 + ((currentIndex_ + numEntries_) % queueSize_)] = item;
             numEntries_++;
             retval = true;
+        #ifndef TEST_QUEUE
         }
-        Log.info("after enqueue ATOMIC_BLOCK (i=%d,#=%d,sz=%d,ptr=0x%p)", 
-            currentIndex_, numEntries_, queueSize_, arr);
-        delay(50);
+        #endif
     }
     return retval;
 }
@@ -104,13 +103,13 @@ int main() {
     bool hasElems = q.peek(&peek);
     cout << "The queue has elements: " << hasElems << endl << endl;
     
-    cout << "The queue has " << q.getNumEntries() << " element(s)." << endl;
+    cout << "The queue has " << (int) q.getNumEntries() << " element(s)." << endl;
     q.enqueue("a");
-    cout << "The queue has " << q.getNumEntries() << " element(s)." << endl;
+    cout << "The queue has " << (int) q.getNumEntries() << " element(s)." << endl;
     q.enqueue("b");
-    cout << "The queue has " << q.getNumEntries() << " element(s)." << endl;
+    cout << "The queue has " << (int) q.getNumEntries() << " element(s)." << endl;
     q.enqueue("c");
-    cout << "The queue has " << q.getNumEntries() << " element(s)." << endl << endl;
+    cout << "The queue has " << (int) q.getNumEntries() << " element(s)." << endl << endl;
 
     hasElems = q.peek(&peek);
     cout << "The queue has elements: " << hasElems << endl;
@@ -121,7 +120,7 @@ int main() {
  
     q.enqueue("d");
  
-    cout << "The queue size is " << q.getNumEntries() << endl;
+    cout << "The queue size is " << (int) q.getNumEntries() << endl;
     q.dequeue(&dq);
     cout << dq << " dequeued" << endl;
     q.dequeue(&dq);
@@ -140,17 +139,20 @@ int main() {
     const uint8_t kOverflow = kQueueSize + 2;
     string arr[kOverflow] = {"0", "1", "2", "3", "4", "5"};
 
+    bool testOk = true;
     for (int i = 0; i < kOverflow; i++) {
         string arr[kOverflow] = {"0", "1", "2", "3", "4", "5"};
-        cout << "The queue has " << q.getNumEntries() << " element(s)." << endl;
+        cout << "The queue has " << (int) q.getNumEntries() << " element(s)." << endl;
         bool ok = q.enqueue(arr[i]);
         if (!ok) {
-            cout << "Queueing of " << arr[i] << " failed, " << q.getNumEntries() << " element(s) queued." << endl;
+            cout << "Queueing of " << arr[i] << " failed, " << (int) q.getNumEntries() << " element(s) queued." << endl;
         }
-
+    }
+    if (q.getNumEntries() != 3) {
+        testOk = false;
     }
     
-    cout << "Midway: The queue has " << q.getNumEntries() << " element(s)." << endl;
+    cout << "Midway: The queue has " << (int) q.getNumEntries() << " element(s)." << endl;
     
     for (int i = 0; i < kOverflow; i++) {
         if(q.dequeue(&dq)) {
@@ -160,8 +162,12 @@ int main() {
         }
     }
         
-    cout << "Done: The queue has " << q.getNumEntries() << " element(s)." << endl;
+    cout << "Done: The queue has " << (int) q.getNumEntries() << " element(s)." << endl;
+    if (q.getNumEntries() != 0) {
+        testOk = false;
+    }
 
+    cout << "Test Result: " << (testOk ? "PASS" : "FAIL") << endl;
     return 0;
 }
 
