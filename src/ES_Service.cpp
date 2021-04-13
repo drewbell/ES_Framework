@@ -19,14 +19,14 @@ ES_Event Service::runThisService(void){
         log.error("Queue pointer = nullptr");
         returnEvent.EventType = ES_ERROR;
     } else if (queue.isEmpty()) {
-        log.info("No more events in this queue");
+        log.trace("No more events in this queue");
     } else {
         ES_Event eventToRun;
         if (queue.dequeue(&eventToRun)) {
-            log.info("Service running event = %d,%lu.", eventToRun.EventType, 
+            log.trace("Service running event = %d,%lu.", eventToRun.EventType, 
                     eventToRun.EventParam);
             returnEvent = run(eventToRun);
-            log.info("Service running event complete");
+            log.trace("Service running event complete");
         } else {
             log.error("runThisService tried to dequeue an event from an empty queue");
         }
@@ -38,11 +38,11 @@ ES_Event Service::runThisService(void){
 bool Service::post(ES_Event thisEvent){
     bool retval = queue.enqueue(thisEvent);
     if (retval) { 
-        log.info("Posted Event with EventType = %d, %d/%d, index=%d.", 
+        log.trace("Posted Event with EventType = %d, %d/%d, index=%d.", 
                 thisEvent.EventType, queue.getNumEntries(), queue.getQueueSize(), 
                 queue.getCurrentIndex());
     } else {
-        log.info("Posting failed, already %d entries in %d item queue, index=%d.", 
+        log.warn("Posting failed, already %d entries in %d item queue, index=%d.", 
                 queue.getNumEntries(), queue.getQueueSize(), queue.getCurrentIndex());
     }
     

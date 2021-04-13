@@ -114,7 +114,7 @@ bool ServiceScheduler::run(void){
 
             numEventsToProcess = sp->hasEvents();       
             if (numEventsToProcess){                    
-                log.info("ServiceScheduler: %d event(s) left in Service %d", 
+                log.trace("ServiceScheduler: %d event(s) left in Service %d", 
                     numEventsToProcess, s);
                 ES_Event runResult = sp->runThisService();
                 if (runResult.EventType != ES_NO_EVENT) {
@@ -133,6 +133,7 @@ bool ServiceScheduler::run(void){
 
         Particle.process();
     }
+    log.info("Leaving ServiceScheduler.run()");
     return true;
 }
 
