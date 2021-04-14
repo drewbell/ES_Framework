@@ -40,7 +40,7 @@ template <class X> bool Queue<X>::dequeue(X* itemPtr) volatile {
             if (currentIndex_ >= queueSize_) {
                 currentIndex_ = currentIndex_ % queueSize_;
             }
-            --numEntries_;
+            numEntries_--;
             itemDequeued = true; 
         #ifndef TEST_QUEUE
         }
