@@ -13,10 +13,12 @@
 #include "myEvents.h"
 #include "ES_Event.h"
 #include "queue.h"
+#include "string.h"
 
 class Service {
   public:
-    Service(uint8_t queueSize, const char* logName);
+    Service(uint8_t queueSize, const char* logName) : queue(queueSize), 
+        serviceLog(modifyLogName(logName)) {}
 
     virtual bool init(void) {return true; }   // template function, can be replaced
     bool post(ES_Event thisEvent);
@@ -33,7 +35,16 @@ class Service {
     EventQueue queue;
   
   private: 
-    Logger log;
+
+    const char* modifyLogName(const char* name);
+    
+    // WARNING: this must be above the service logger for the prepending to work
+    static const uint8_t kBufSize = 32;
+    char newNameBuf[kBufSize] = "svc.";
+
+    Logger serviceLog;
+
+
 };
 
 #endif

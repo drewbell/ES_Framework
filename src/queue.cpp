@@ -8,7 +8,6 @@
 #include "queue.h"
 #include "ES_Event.h"
 #ifndef TEST_QUEUE
-    //#include "Particle.h"
     #include "myEvents.h"
 #endif
  
@@ -91,7 +90,7 @@ template <class X> bool Queue<X>::isFull(void) volatile {
 }
 
 // note to self: 
-// compile this with "g++ src/queue.cpp -o src/queue", then run with ./queue.exe
+// compile this with "g++ src/queue.cpp -o src/queue", then run with ./src/queue.exe
 #ifdef TEST_QUEUE
 int main() {
     // create a queue of capacity 4

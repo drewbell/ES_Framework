@@ -25,7 +25,8 @@ bool DeferralQueue::defer(ES_Event thisEvent){
 }
 
 /* this is fancy function that automatically posts all of the deferred events
- * to a function provided in the constructor
+ * to a function provided in the constructor.
+ * @return bool: true if at least one event was recalled
  */
 bool DeferralQueue::recallAll(void){
     ES_Event recalledEvent;
@@ -34,17 +35,10 @@ bool DeferralQueue::recallAll(void){
     log.trace("events in deferralQueue = %d", queue_.getNumEntries()); 
 
     while(1) {
-        bool eventRecalled = queue_.dequeue(&recalledEvent);
-
-        if (eventRecalled) {
-            log.info("recalledEvent=(%d,%lu)", recalledEvent.EventType, 
-                    recalledEvent.EventParam);
-            // note: recalled events are posted blindly, so they will be dropped
-            // if the receiving service queue is full
-            postFunction_(recalledEvent);
+        if(recallOne(recalledEvent)) {
             atLeastOneEventRecalled = true;
         } else {
-            log.info("No event recalled, ending recall");
+            log.info("No event recalled, ending recallAll");
             break;
         }
     }
@@ -53,16 +47,25 @@ bool DeferralQueue::recallAll(void){
     return atLeastOneEventRecalled;
 }
 
-/* this is a basic method to manually recall Events one-by-one
+/* this is a basic method to manually recall Events one-by-one. 
+ * returns true if an event is dequeued. However, posting is blind, so if an 
+ * event is recalled but posting fails, then the return value is still true
+ * NOTE: recalled events are posted blindly, so they will be dropped if the 
+ * receiving service queue is full
+ * @param ES_Event&: given as the event dequeued, or if one is not dequeued, ES_NO_EVENT
+ * @return bool: true if an event is dequeued
  */
-ES_Event DeferralQueue::recall(void) {
-    ES_Event thisEvent; 
+bool DeferralQueue::recallOne(ES_Event& thisEvent) {
+    bool eventDequeued = queue_.dequeue(&thisEvent);
 
-    if (queue_.dequeue(&thisEvent)) {
-        log.info("recalled thisEvent=%d,%lu", thisEvent.EventType, thisEvent.EventParam);
+    if (eventDequeued) {
+        bool postResult = postFunction_(thisEvent);
+        log.info("recalled dequeuedEvent=%d,%lu, postResult=%d", 
+                thisEvent.EventType, thisEvent.EventParam, postResult);
     } else {
-        thisEvent = {ES_NO_EVENT, 0};
+        thisEvent = {ES_NO_EVENT, 0}; 
+        log.info("No more events to recall");
     }
 
-    return thisEvent;
+    return eventDequeued;
 }

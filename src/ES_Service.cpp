@@ -7,28 +7,25 @@
 
 #include "ES_Service.h"
 
-Service::Service(uint8_t queueSize, const char* logName) : queue(queueSize), 
-        log(logName) {}
-
 ES_Event Service::runThisService(void){
     ES_Event returnEvent; 
     returnEvent.EventType = ES_NO_EVENT;
 
     // make sure something is in the queue
     if (queue.getBufferPtr() == nullptr) {
-        log.error("Queue pointer = nullptr");
+        serviceLog.error("Queue pointer = nullptr");
         returnEvent.EventType = ES_ERROR;
     } else if (queue.isEmpty()) {
-        log.trace("No more events in this queue");
+        serviceLog.trace("No more events in this queue");
     } else {
         ES_Event eventToRun;
         if (queue.dequeue(&eventToRun)) {
-            log.trace("Service running event = %d,%lu.", eventToRun.EventType, 
+            serviceLog.trace("Service running event = %d,%lu.", eventToRun.EventType, 
                     eventToRun.EventParam);
             returnEvent = run(eventToRun);
-            log.trace("Service running event complete");
+            serviceLog.trace("Service running event complete");
         } else {
-            log.error("runThisService tried to dequeue an event from an empty queue");
+            serviceLog.error("runThisService tried to dequeue an event from an empty queue");
         }
     }
 
@@ -38,14 +35,14 @@ ES_Event Service::runThisService(void){
 bool Service::post(ES_Event thisEvent){
     bool retval = queue.enqueue(thisEvent);
     if (retval) { 
-        log.trace("Posted Event with EventType = %d, %d/%d, index=%d.", 
+        serviceLog.trace("Posted Event with EventType = %d, %d/%d, index=%d.", 
                 thisEvent.EventType, queue.getNumEntries(), queue.getQueueSize(), 
                 queue.getCurrentIndex());
     } else {
-        log.warn("Posting failed, already %d entries in %d item queue, index=%d.", 
+        serviceLog.warn("Posting failed, already %d entries in %d item queue, index=%d.", 
                 queue.getNumEntries(), queue.getQueueSize(), queue.getCurrentIndex());
     }
-    
+
     return retval;
 }
 
@@ -55,4 +52,24 @@ uint8_t Service::hasEvents(void) {
 
 ES_Event* Service::getQueuePtr(void) { 
     return queue.getBufferPtr();
+}
+
+/* @function: modifyLogName
+ * @brief: writes name prepended by "service." to the private class buffer. 
+           The purpose is to change the higher level log name, i.e. "app.a" or
+           "a" to "service.a" for clearer tracing of the services.
+ * @param: const char* referring to the logger name being passed down
+ * @return: const char* to the private class buffer
+ */
+const char* Service::modifyLogName(const char* name) {
+    char* ptr = strchr(name, '.');
+    if (ptr) {
+        ptr++;      // name has a period, start at the next char
+    } else {
+        ptr = (char*)name;  // name has no period, start at the beginning of str
+    }
+
+    // concat the prefix and the selected part of name
+    char* dest = strncat(newNameBuf, ptr, kBufSize - strlen(newNameBuf) - 1);
+    return newNameBuf;
 }
