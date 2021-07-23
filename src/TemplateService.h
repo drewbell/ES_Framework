@@ -43,6 +43,7 @@ class TemplateService : public Service {
     DeferralQueue deferralQueue; 
     Logger log;
     // Add other private variables here
+    uint8_t overfill = 0;
 };
 
 #endif  // _TEMPLATE_SERVICE_H

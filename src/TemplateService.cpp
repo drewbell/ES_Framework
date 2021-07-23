@@ -19,6 +19,15 @@ bool TemplateService::init(void){
 ES_Event TemplateService::run(ES_Event thisEvent){
     ES_Event returnEvent; 
     returnEvent.EventType = ES_NO_EVENT;    // assume no error
+    static uint8_t lastOverfill = 0;
+
+    if (lastOverfill != overfill) {
+        uint8_t delay_s = 10;
+        log.error("Overfill happened in the timer handler, overfill=%d, delaying %ds\r\n\n\n", 
+                overfill, delay_s);
+        lastOverfill = overfill;
+        delay(delay_s * 1000);
+    }
 
     switch(currentState){
         case InitialState:
@@ -77,14 +86,14 @@ void TemplateService::postToMyself(void){
         bool packQueue = !(count % 10);
         if (packQueue) {
             uint8_t fillEventsToPackQueue = queue.getQueueSize() - queue.getNumEntries();
-            log.trace("<timer_handler> Template Service: Posting %d events to pack the service queue", 
-                    fillEventsToPackQueue);
+            //log.trace("<timer_handler> Template Service: Posting %d events to pack the service queue", 
+            //        fillEventsToPackQueue);
 
             for (uint8_t i = 0; i < fillEventsToPackQueue - 1; i++) {
                 thisEvent = {ES_FILL_EVENT, i};
                 postSuccess = post(thisEvent);
-                log.trace("<timer_handler> Template Service: Posted Event (%d, %ld)", thisEvent.EventType, 
-                        thisEvent.EventParam);
+                //log.trace("<timer_handler> Template Service: Posted Event (%d, %ld)", thisEvent.EventType, 
+                //        thisEvent.EventParam);
             }
         }
         #elif defined(TEST_DEFER)
@@ -97,8 +106,8 @@ void TemplateService::postToMyself(void){
 
         thisEvent = {ES_TOGGLE_STATES, 0};
         postSuccess = post(thisEvent);
-        log.trace("<timer_handler> Template Service: Posted Event (%d, %ld)", thisEvent.EventType, 
-                thisEvent.EventParam);
+        //log.trace("<timer_handler> Template Service: Posted Event (%d, %ld)", thisEvent.EventType, 
+        //        thisEvent.EventParam);
 
         #ifdef TEST_PACKING     
         // test to make sure the filled queue complains 
@@ -106,19 +115,23 @@ void TemplateService::postToMyself(void){
             postSuccess = post(thisEvent);
             if (postSuccess) {
                 overpack = true;
-            } else {
-                log.trace("<timer_handler> Queue rightfully rejected the event from the full queue"); 
+                overfill++;
+            //} else {
+            //   log.trace("<timer_handler> Queue rightfully rejected the event from the full queue"); 
             }
         }
+        /*
         if (overpack) {
             uint8_t seconds = 10;
             log.error("<timer_handler> Queue should have been full, but it "
                     "accepted another event, delaying %ds\r\n\n\n", seconds);
             delay(seconds * 1000); // huddle up and die
         }
-        count++;
+        */
         #endif
-    log.warn("<timer_handler> done"); 
+    
+    count++;
+    //log.warn("<timer_handler> done"); 
 }
 
 // a function than can be used to recall deferred events manually, rather
