@@ -1,7 +1,7 @@
 #ifndef _MY_EVENTS_EXAMPLE_H
 #define _MY_EVENTS_EXAMPLE_H
 
-//#define EXAMPLE_EVENTS    // <--- Uncomment this to use the example events,
+#define EXAMPLE_EVENTS    // <--- Uncomment this to use the example events,
                             // otherwise these events can disrupt the library
                             // client event preprocessing
 
