@@ -332,7 +332,7 @@ is the primary way of sharing information between tasks.
 new events when the queues are empty, so it makes sense that they are a major
 source of events. 
 
-### Event Checking Functions
+### Event-Checking Functions
 Event-checkers, at there core, are simple functions that look for changes in state
 and convert those into events that can be posted to Services. Not all services
 need to have event-checkers, but those than do can gain the functionality by 
