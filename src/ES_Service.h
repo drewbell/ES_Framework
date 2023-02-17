@@ -11,23 +11,19 @@
 
 #include "Particle.h"
 #include "myEvents.h"
-
-#include <new>
-
-typedef struct {
-    uint16_t EventType;
-    uint32_t EventParam;
-} ES_Event;
+#include "ES_Event.h"
+#include "queue.h"
+#include "string.h"
 
 class Service {
   public:
-    Service(uint8_t queueSize);
-    ~Service();
+    Service(uint8_t queueSize, const char* logName) : queue(queueSize), 
+        serviceLog(modifyLogName(logName)) {}
 
-    virtual bool init(void) = 0;    // pure virtual, must be replaced
+    virtual bool init(void) {return true; }   // template function, can be replaced
     bool post(ES_Event thisEvent);
-    inline bool hasEvents(void) { return _numEntries;}
-    inline ES_Event* getQueuePtr(void) { return _queuePtr; }
+    uint8_t hasEvents(void);
+    ES_Event* getQueuePtr(void);
     ES_Event runThisService(void);    // this layer allows us to keep the event
                                       // to run encapsulated in the object and
                                       // allowing the person writing the service
@@ -36,14 +32,18 @@ class Service {
     
   protected: 
     virtual ES_Event run(ES_Event thisEvent) = 0;   // pure virtual
-    // event queue data fields 
-    ES_Event* _queuePtr = nullptr;
-    uint8_t _queueSize; 
-    uint8_t _currentIndex = 0;
-    uint8_t _numEntries = 0; 
+    EventQueue queue;
   
   private: 
-    Logger log;
+
+    const char* modifyLogName(const char* name);
+    
+    // WARNING: this must be above the service logger for the prepending to work
+    static const uint8_t kBufSize = 32;
+    char newNameBuf[kBufSize] = "svc.";
+
+    Logger serviceLog;
+
 
 };
 

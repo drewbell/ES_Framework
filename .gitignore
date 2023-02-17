@@ -3,3 +3,4 @@ src/*.ino
 project.properties
 .vscode
 src/myEvents.h
+*.exe

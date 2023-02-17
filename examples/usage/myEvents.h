@@ -16,7 +16,9 @@ typedef enum {  ES_NO_EVENT = 0,
                 ES_TIMEOUT, /* signals that the timer has expired */
                 ES_SHORT_TIMEOUT, /* signals that a short timer has expired */
                 /* User-defined events start here */
-                ES_TOGGLE_STATES} ES_EventTyp_t ;
+                ES_TOGGLE_STATES,
+                ES_FILL_EVENT, 
+                ES_DEFER_EXAMPLE} ES_EventTyp_t ;
 
 
 #endif      // EXAMPLE_EVENTS

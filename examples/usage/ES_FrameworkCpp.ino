@@ -9,38 +9,50 @@
 #include "ES_FrameworkCpp.h"
 #include "TemplateService.h"
 
-SYSTEM_THREAD(ENABLED);   // TODO(db) review to ensure all sections that need
-                          // to be atomic are marked as such
+SYSTEM_THREAD(ENABLED);  
+SYSTEM_MODE(SEMI_AUTOMATIC);
 
 /* SPECIAl NOTE: 
  * To compile this example, use the following command:
- * "particle compile electron examples/usage/ES_FrameworkCpp.ino 
- *    examples/usage/myEvents.h src --saveTo firmware.bin"
+ * (1) uncomment line 4 in examples/usage/myEvents.h, relating to #define EXAMPLE_EVENTS
+ * (2) particle compile electron examples/usage/ES_FrameworkCpp.ino examples/usage/myEvents.h src --saveTo firmware.bin"
  */
 
-TemplateService tempy(8);
-Service* services[] = {&tempy};
-ServiceScheduler sched(services, NUM_SERVICES(services), nullptr, 0, 500);
+#define NO_CHECKERS_ARR_PTR nullptr
+#define NO_CHECKERS_COUNT 0
 
-//SerialLogHandler logHandler;
+TemplateService tempy(8, "app.tempy");
+Service* services[] = {&tempy};
+ServiceScheduler sched(services, NUM_SERVICES(services), 
+    NO_CHECKERS_ARR_PTR, NO_CHECKERS_COUNT, 1000);
+
 SerialLogHandler logHandler(LOG_LEVEL_WARN /* for non-application msgs */ , {
-    {"app", LOG_LEVEL_TRACE}
-//    {"app.sht31", LOG_LEVEL_ERROR}
+    {"app", LOG_LEVEL_TRACE},
+    {"app.service", LOG_LEVEL_INFO},
+    {"app.sched", LOG_LEVEL_INFO},
+    {"app.defer", LOG_LEVEL_INFO},
+    {"app.tempy", LOG_LEVEL_INFO},
+    {"svc", LOG_LEVEL_WARN},
+    {"dfq", LOG_LEVEL_WARN}
  });
 
 void setup() {
   // wait for serial to connect
-  while (millis() < 2000) {
+  while (millis() < 5000) {
     if (Serial.isConnected()) break;
     delay(100);
   }
+  delay(1000);
+  Serial.println();
+  Log.warn("ResetReason=%d, ResetReasonData=%lu", System.resetReason(), 
+      System.resetReasonData());
 
-  sched.init();
+  sched.init();   // tempy.init() is called by sched.init()
   tempy.init();
-
 }
 
 void loop() {
-  sched.run();    // TODO(db) try systemThread(enabled) and block with .run
-
+  Log.info("Loop: before run.");
+  sched.run();    
+  Log.info("Loop: after run.");
 }
