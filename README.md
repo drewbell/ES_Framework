@@ -71,7 +71,8 @@ the same way.
 
 Here is a flowchart showing the logic of how code flows the the framework:
 
-![ES_Framework_Cpp Processing Flow](/readme/es_framework_cpp_flowchart.png)
+<img src="./readme/es_framework_cpp_flowchart.png" alt="ES Framework Cpp Flowchart" 
+ width="85%" height="85%" title="ES Framework Cpp Flowchart">
 
 ### Structure of a Service 
 
