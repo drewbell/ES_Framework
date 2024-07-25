@@ -540,6 +540,93 @@ class ExampleService1: public Service, public EventChecker {
     //... 
 }
 ```
+
+### State Machines and Hierarchical State Machines
+State machines are an incredibly powerful way to program embedded systems, and the Events and Services framework is built to allow easy implementation of event-based state machines. However, not all services need to be state machines. Here is what the different ways to organize code are and how they compare:
+#### Modules
+These are normal collections of C++ code that are not built using any of the Framework structors or classes.
+#### Services
+Services are built upon the Service class. They accept events through their post() function and handle them in their run() function, the latter of which generally has a switch case to respond to the events as necessary.
+#### State Machine
+A State Machine specifically refers to a Service with a single-level finite state machine implemented within the run() function. The difference between a Service and and a State Machine service - usually just referred to as State Machine - is that a set of states is defined, a current state is kept, and within the run() function, a switch case controls what code paths events take depending on what the current state is. To differentiate State Machines with Hierachical State Machines below, single-level state machines, we'll refer to them a Finite State Machines as the acronym FSM.
+  * Pros: incredibly powerful tool for implementing basic systems
+  * Cons: states can quickly become complicated and implementations lengthy for moderately- to highly-complex systems
+#### Hierarchical State Machines (HSM)
+These are similar to state machines but with the ability to nest state machines within states. The result is more complicated syntax, but the advantages are being able to factor out common behavior from states and adding code that transition into and out of states. By nesting state machines, HSMs can better handle complexity than FSMs, solving the major weakness of FSMs.
+
+HSMs services are similar to regular FSM services in that with an HSM, there is always a top-level service to which other state machines can post to. It's notable that all lower-level state machines are NOT services, meaning the events are first handled by the top-level of the HSM - the service - and then passed down into the lower levels of the HSM as desired.
+
+With the change, the structure of the run() function within the HSM changes. Most of the run() function how handles the state, event, and whether to transition to another state at this level or to transition at another level. To keep this abstraction clean, the behavior for each state is decomposed into a "during" function, i.e. "duringStateOne()". The other important feature of a during function is to break the events into 3 categories: ES_ENTRY/ES_ENTRY_HISTORY, ES_EXIT, and everything else. The first two groups manage transitioning states, and the last one is for handling all normal non-transition events. The transition events allow for the states to start or stop anything necessary before moving on to another state. These transition behaviors could be starting or stopping any lower-level state machines, initialing or de-initializing peripherals, etc.
+
+Because the responsibilties of the top level of an HSM differ from the lower levels, there are separate classes for implementing each one:
+* HSM(): this class is for lower levels of HSMs and has start() and run() functions. The application should define the states and implement the run() function, the start() function, and during() functions for each state, as well as add other helpful things like logging.
+* HSM_Service(): this class is for the top level of an HSM, and it is what it appears to be, which is a class that's based on both the Service and the HSM classes. Applications should implement the functionality described in the HSM() section above, except logging doesn't need to be added because it's embedded in the Service aspect of HSM_Service. For the service component of the HSM_Service, the application should implement an init() function.
+
+#### Other Concepts within HSMs
+* ES_ENTRY vs ES_ENTRY_HISTORY:
+    * ES_ENTRY: goes to the pre-defind entry state
+    * ES_ENTRY_HISTORY: returns to the last state the specified SM was in.
+
+    The entry type is used to call runSM, which calls the during function, which
+    calls the startSM function for the new state. It is inside startSM where the
+    state for the new SM is determined.
+* startSM(): for the lower levels using the HSM() class, the startSM() function
+  is called by the higher-level state machine within the during() function's
+  block if the event is ES_ENTRY or ES_ENTRY_HISTORY. For example, if the top
+  level state machine's is transitoin into state is COOKING and there is an HSM
+  inside that state, then the COOKING state's during function will call
+  StartCookingSM if the event is ES_ENTRY or ES_ENTRY_HISTORY. For the top level
+  of HSMs build using the HSM_Service class, the startSM() function is called
+  within the service's init() function with the argument event being ES_ENTRY.
+* runSM Default returnEvent:
+    * Top-Level HSM state machine: default return event is ES_NO_EVENT, assuming no error
+    * For lower HSM state machines: the event passed into the runSM function
+        - This is small difference is very important, because it allows events
+          that are not handled at the lower levels to return up to the higher
+          levels for handling. Lower levels get first crack at events.
+
+#### HSM Transition Mechanics
+1. Initialization
+    * Steps
+        1. Start the HSM by calling startSM() for the top-level SM, the arg of ES_ENTRY
+        2. The top-level SM passes this to its during() function, which runs the
+           ES_ENTRY block of code. This is simply an Entry as described below.
+2. External Transitions
+    * Entering a state machine level typically starts from the current level runSM()
+      function.
+    * Steps:
+        1.  In currentSM, makeTransition set true and entry is marked as regular
+            or with history.
+        2. When makeTransition is true, code at the bottom of the runSM() function
+           does three things:
+            1. recursively calls runSM() with the event ES_EXIT
+            2. sets currentState was the previously specified nextState
+            3. recursively calls runSM() with the entryEvent, either ES_ENTRY or
+               ES_ENTRY_HISTORY
+        3. QUESTION: when shoiuld makeTransition be set to true?? 
+        2. startSM() is called for lower-level SMs that run in this state
+            3. repeat startSM() for any concurrent lower-level SMs
+    * Focus: Enter - Entering a State
+        * Entry into an state machine happens inside the during() function of the
+          higher-level state machine in three steps:
+            1. the higher-level state machine does what it needs to enter the state
+            2. startSM() is called for any lower-level state machines
+            3. repeat startSM() calls for any concurrent state machines on the
+               lower level
+    * Focus: Exit - Exiting a State
+        * Exit from a state also happens inside the during() function of the
+          current state and occurs in 3 steps:
+            1. call runLowerLevelSM(ES_EXIT) for any lower-level state machines
+            2. repeat for any concurrent state machines on the lower level
+            3. do any local exit activity 
+3. Internal Transitions
+    * Internal transitions are transitions between two states on the same level
+      of the HSM. In this case, entry and exit code does not need to be run
+    * By setting makeTransition = false, the state exit and then entry code is
+      skipped.
+    * When in doubt, transition. The worst that can happen is ENTRY and EXIT
+      functionality happens extra times.
+
 ### Event Deferral and Recall
 Sometimes a service is in a state where it cannot handle certain event right away. 
 Instead of ignoring the event or worse, blocking until the event can be handled, 
@@ -603,4 +690,3 @@ Thanks also to Alan Burlison, whose blog post was a great help in getting the
 C++ framework off the ground. 
 
 ## LICENSE
-Copyright 2020 Drew Bell

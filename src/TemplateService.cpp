@@ -70,53 +70,50 @@ void TemplateService::postToMyself(void){
     ES_Event thisEvent;
     bool postSuccess = false;
 
-    SINGLE_THREADED_BLOCK() {
+    // every 10 toggles, pack the queue
+    #ifdef TEST_PACKING
+    bool packQueue = !(count % 10);
+    if (packQueue) {
+        uint8_t fillEventsToPackQueue = queue.getQueueSize() - queue.getNumEntries();
+        log.trace("Template Service: Posting %d events to pack the service queue", 
+                fillEventsToPackQueue);
 
-        // every 10 toggles, pack the queue
-        #ifdef TEST_PACKING
-        bool packQueue = !(count % 10);
-        if (packQueue) {
-            uint8_t fillEventsToPackQueue = queue.getQueueSize() - queue.getNumEntries();
-            log.trace("Template Service: Posting %d events to pack the service queue", 
-                    fillEventsToPackQueue);
-
-            for (uint8_t i = 0; i < fillEventsToPackQueue - 1; i++) {
-                thisEvent = {ES_FILL_EVENT, i};
-                postSuccess = post(thisEvent);
-                log.trace("Template Service: Posted Event (%d, %ld)", thisEvent.EventType, 
-                        thisEvent.EventParam);
-            }
-        }
-        #elif defined(TEST_DEFER)
-        thisEvent = {ES_DEFER_EXAMPLE, 0};
-        postSuccess = post(thisEvent);
-        postSuccess = post(thisEvent);
-        log.trace("Template Service: Posted Event (%d, %ld)", thisEvent.EventType, 
-                thisEvent.EventParam);
-        #endif
-
-        thisEvent = {ES_TOGGLE_STATES, 0};
-        postSuccess = post(thisEvent);
-        log.trace("Template Service: Posted Event (%d, %ld)", thisEvent.EventType, 
-                thisEvent.EventParam);
-
-        #ifdef TEST_PACKING     
-        // test to make sure the filled queue complains 
-        if (packQueue) {
+        for (uint8_t i = 0; i < fillEventsToPackQueue - 1; i++) {
+            thisEvent = {ES_FILL_EVENT, i};
             postSuccess = post(thisEvent);
-            if (postSuccess) {
-                log.error("Queue should have been full, but it accepted another event");
-                while(1) {
-                    log.error("Queue pack failure HUAD");
-                    delay(1000); // huddle up and die
-                };   
-            } else {
-                log.trace("Queue rightfully rejected the event from the full queue"); 
-            }
+            log.trace("Template Service: Posted Event (%d, %ld)", thisEvent.EventType, 
+                    thisEvent.EventParam);
         }
-        count++;
-        #endif
     }
+    #elif defined(TEST_DEFER)
+    thisEvent = {ES_DEFER_EXAMPLE, 0};
+    postSuccess = post(thisEvent);
+    postSuccess = post(thisEvent);
+    log.trace("Template Service: Posted Event (%d, %ld)", thisEvent.EventType, 
+            thisEvent.EventParam);
+    #endif
+
+    thisEvent = {ES_TOGGLE_STATES, 0};
+    postSuccess = post(thisEvent);
+    log.trace("Template Service: Posted Event (%d, %ld)", thisEvent.EventType, 
+            thisEvent.EventParam);
+
+    #ifdef TEST_PACKING     
+    // test to make sure the filled queue complains 
+    if (packQueue) {
+        postSuccess = post(thisEvent);
+        if (postSuccess) {
+            log.error("Queue should have been full, but it accepted another event");
+            while(1) {
+                log.error("Queue pack failure HUAD");
+                delay(1000); // huddle up and die
+            };   
+        } else {
+            log.trace("Queue rightfully rejected the event from the full queue"); 
+        }
+    }
+    count++;
+    #endif
 }
 
 // a function than can be used to recall deferred events manually, rather

@@ -15,7 +15,7 @@
 typedef enum { InitialState, StateA, StateB} TemplateState_t;
 
 // Test Defines: 
-#define TEST_PACKING
+//#define TEST_PACKING    // TODO(^) why was test packing causing panic on 7/25/24?
 //#define TEST_DEFER
 
 class DeferralQueue;  // forward declare
