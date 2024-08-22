@@ -1,7 +1,7 @@
 /*
-  TemplateService.cpp - Template Service of C++ Events and Services 
+  TemplateService.cpp - Template Service of C++ Events and Services
   Created by Drew Bell, 12/3/2019
-  Amber Agriculture, Inc. 
+  Amber Agriculture, Inc.
 */
 
 #include "TemplateService.h"
@@ -11,42 +11,42 @@ bool TemplateService::init(void){
     bool result = false;        // modify this if other init pass conditions  exist
     thisEvent.EventType = ES_INIT;
     result = TemplateService::post(thisEvent);
-    currentState = InitialState; 
+    currentState = InitialState;
     log.info("Template Service Init Result (%d)", result);
-    return result; 
+    return result;
 }
 
 ES_Event TemplateService::run(ES_Event thisEvent){
-    ES_Event returnEvent; 
+    ES_Event returnEvent;
     returnEvent.EventType = ES_NO_EVENT;    // assume no error
 
     switch(currentState){
         case InitialState:
             if(thisEvent.EventType == ES_INIT){
-                currentState = StateA;  
+                currentState = StateA;
                 ES_Event newEvent;
                 newEvent.EventType = ES_TOGGLE_STATES;
                 bool postResult = post(newEvent);
                 log.trace("<template> initPstate post result %d", postResult);
                 periodicTimer.start();
             }
-            break; 
-        case StateA: 
+            break;
+        case StateA:
             if (thisEvent.EventType == ES_TOGGLE_STATES){
                 log.trace("Toggling to StateB");
-                currentState = StateB; 
-                deferralQueue.recallAll();      // let State B handle the deferred events 
+                currentState = StateB;
+                deferralQueue.recallAll();      // let State B handle the deferred events
             } else if (thisEvent.EventType == ES_FILL_EVENT) {
                 log.trace("Processing ES_FILL_EVENT %lu", thisEvent.EventParam);
             } else if (thisEvent.EventType == ES_DEFER_EXAMPLE) {
                 log.trace("Processing ES_DEFER_EXAMPLE");
                 bool deferred = deferralQueue.defer(thisEvent);
                 log.trace("ES_DEFER_EXAMPLE deferred=%d", deferred);
-            } 
-            break; 
-        case StateB: 
+            }
+            break;
+        case StateB:
             if (thisEvent.EventType == ES_TOGGLE_STATES){
-                currentState = StateA; 
+                currentState = StateA;
                 log.trace("Toggling to StateA");
             } else if (thisEvent.EventType == ES_FILL_EVENT) {
                 log.trace("Processing ES_FILL_EVENT %lu", thisEvent.EventParam);
@@ -58,10 +58,10 @@ ES_Event TemplateService::run(ES_Event thisEvent){
 }
 
 /********** OTHER MODULE FUNCTIONS ************************/
-// note: for now, this layer is needed for the recall method to a method of the 
+// note: for now, this layer is needed for the recall method to a method of the
 // TemplateService, rather than an inherited Service method
-bool TemplateService::recallPost(ES_Event thisEvent) { 
-    return post(thisEvent); 
+bool TemplateService::recallPost(ES_Event thisEvent) {
+    return post(thisEvent);
 }
 
 // a timer handler used to post events
@@ -75,13 +75,13 @@ void TemplateService::postToMyself(void){
     bool packQueue = !(count % 10);
     if (packQueue) {
         uint8_t fillEventsToPackQueue = queue.getQueueSize() - queue.getNumEntries();
-        log.trace("Template Service: Posting %d events to pack the service queue", 
+        log.trace("Template Service: Posting %d events to pack the service queue",
                 fillEventsToPackQueue);
 
         for (uint8_t i = 0; i < fillEventsToPackQueue - 1; i++) {
             thisEvent = {ES_FILL_EVENT, i};
             postSuccess = post(thisEvent);
-            log.trace("Template Service: Posted Event (%d, %ld)", thisEvent.EventType, 
+            log.trace("Template Service: Posted Event (%d, %ld)", thisEvent.EventType,
                     thisEvent.EventParam);
         }
     }
@@ -89,17 +89,17 @@ void TemplateService::postToMyself(void){
     thisEvent = {ES_DEFER_EXAMPLE, 0};
     postSuccess = post(thisEvent);
     postSuccess = post(thisEvent);
-    log.trace("Template Service: Posted Event (%d, %ld)", thisEvent.EventType, 
+    log.trace("Template Service: Posted Event (%d, %ld)", thisEvent.EventType,
             thisEvent.EventParam);
     #endif
 
     thisEvent = {ES_TOGGLE_STATES, 0};
     postSuccess = post(thisEvent);
-    log.trace("Template Service: Posted Event (%d, %ld)", thisEvent.EventType, 
+    log.trace("Template Service: Posted Event (%d, %ld)", thisEvent.EventType,
             thisEvent.EventParam);
 
-    #ifdef TEST_PACKING     
-    // test to make sure the filled queue complains 
+    #ifdef TEST_PACKING
+    // test to make sure the filled queue complains
     if (packQueue) {
         postSuccess = post(thisEvent);
         if (postSuccess) {
@@ -107,9 +107,9 @@ void TemplateService::postToMyself(void){
             while(1) {
                 log.error("Queue pack failure HUAD");
                 delay(1000); // huddle up and die
-            };   
+            };
         } else {
-            log.trace("Queue rightfully rejected the event from the full queue"); 
+            log.trace("Queue rightfully rejected the event from the full queue");
         }
     }
     count++;
@@ -122,7 +122,7 @@ bool TemplateService::recallDeferredEventsManually(void) {
     bool foundAtLeastOneEvent = false;
     while(1) {
         ES_Event thisEvent;
-        deferralQueue.recallOne(thisEvent); 
+        deferralQueue.recallOne(thisEvent);
         if (thisEvent.EventType == ES_NO_EVENT) {
             break;
         } else {
