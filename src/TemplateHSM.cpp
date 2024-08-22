@@ -225,7 +225,7 @@ ES_Event TemplateHSM::duringStateSlowBlink(ES_Event event) {
 }
 
 void TemplateHSM::timerHandler(void) {
-    blinkIndex = ++blinkIndex % kBlinkModulo;
+    blinkIndex = (blinkIndex + 1) % kBlinkModulo;
     ES_Event thisEvent = {ES_TIMEOUT, TIMER_LED_BLINK};
     hsmServicePtr->post(thisEvent);
 }

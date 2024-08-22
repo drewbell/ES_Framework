@@ -66,12 +66,12 @@ bool TemplateService::recallPost(ES_Event thisEvent) {
 
 // a timer handler used to post events
 void TemplateService::postToMyself(void){
-    static uint8_t count = 1;
     ES_Event thisEvent;
     bool postSuccess = false;
 
     // every 10 toggles, pack the queue
     #ifdef TEST_PACKING
+    static uint8_t count = 1;
     bool packQueue = !(count % 10);
     if (packQueue) {
         uint8_t fillEventsToPackQueue = queue.getQueueSize() - queue.getNumEntries();
