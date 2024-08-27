@@ -18,7 +18,7 @@
 class Service {
   public:
     Service(uint8_t queueSize, const char* logServiceName) : queue(queueSize),
-        serviceLog(logServiceName) {}
+        log(logServiceName) {}
 
     virtual bool init(void) {return true; }   // template function, can be replaced
     bool post(ES_Event thisEvent);
@@ -33,7 +33,7 @@ class Service {
   protected:
     virtual ES_Event run(ES_Event thisEvent) = 0;   // pure virtual
     EventQueue queue;
-    Logger serviceLog;    // TODO change this to 'log' to shorten
+    Logger log;    // TODO change this to 'log' to shorten
 
   private:
 

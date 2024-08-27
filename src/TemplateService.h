@@ -23,7 +23,7 @@ class DeferralQueue;  // forward declare
 class TemplateService : public Service {
   public:
     TemplateService(uint8_t queueSize, const char* logName): Service(queueSize, logName),
-        deferralQueue(8, &TemplateService::recallPost, *this, "dfq.tmp" ), log(logName) {}
+        deferralQueue(8, &TemplateService::recallPost, *this, "dfq.tmp") {}
 
     bool init(void);                        /* replacing base class method */
     TemplateState_t queryState(void) { return currentState;}
@@ -41,7 +41,6 @@ class TemplateService : public Service {
 
     TemplateState_t currentState;
     DeferralQueue deferralQueue;
-    Logger log;
     // Add other private variables here
 };
 

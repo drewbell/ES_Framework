@@ -6,6 +6,7 @@
  *
  */
 
+#include "myEvents.h"
 #include "ES_FrameworkCpp.h"
 #include "TemplateService.h"
 #include "TemplateHSMService.h"
@@ -36,7 +37,7 @@ SerialLogHandler logHandler(LOG_LEVEL_WARN /* for non-application msgs */ , {
     {"app.templateHsm", LOG_LEVEL_INFO},
     {"app.svc.templateHsmSvc", LOG_LEVEL_INFO},
     {"app.svc.templateSvc", LOG_LEVEL_WARN},
-    {"svc", LOG_LEVEL_TRACE},
+    {"svc", LOG_LEVEL_WARN},
     {"dfq", LOG_LEVEL_WARN}
  });
 
