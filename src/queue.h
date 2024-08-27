@@ -1,8 +1,8 @@
 /*
   queue.cpp - a basic queue implementation using Templates in C++
-  Code based on Queue model in Ed Carryer's Events and Services Framework 
+  Code based on Queue model in Ed Carryer's Events and Services Framework
   Adapted by Drew Bell, 3/29/2021
-  Amber Agriculture, Inc. 
+  Amber Agriculture, Inc.
 */
 
 #ifndef _AMBER_QUEUE_H
@@ -17,7 +17,7 @@
   #include <iostream>
   #include <cstdlib>
   using namespace std;
-#else 
+#else
   #include "Particle.h"
 #endif
 
@@ -25,10 +25,10 @@
 
 // A class to represent a queue
 template <class X> class Queue {
-  
+
   public:
     Queue(uint8_t size = DEFAULT_QUEUE_SIZE);     // constructor
-    ~Queue();  // destructor 
+    ~Queue();  // destructor
 
     bool dequeue(X* itemPtr) volatile;
     bool enqueue(X x) volatile;
@@ -44,8 +44,8 @@ template <class X> class Queue {
   private:
     X *arr;         // array to store queue elements
     volatile uint8_t queueSize_;          // maximum capacity of the queue
-    volatile uint8_t currentIndex_;       // "read-from" index 
-    volatile uint8_t numEntries_;         // number of items in the queue 
+    volatile uint8_t currentIndex_;       // "read-from" index
+    volatile uint8_t numEntries_;         // number of items in the queue
 };
 
 #endif    // _AMBER_QUEUE_H

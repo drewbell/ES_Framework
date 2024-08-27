@@ -1,0 +1,32 @@
+/*
+  ES_HSM.h - a base class for hierarchical state machines. Used as-is, this
+  class is for lower nexted state machines and is NOT a service. All HSMs should
+  build the highest level of the HSM from the HSM_Service class, which inherits
+  the HSM class and the Service class.
+
+  Created by Drew Bell, 7/14/2024
+  Amber Agriculture, Inc.
+*/
+
+#ifndef _ES_HSM_H
+#define _ES_HSM_H
+
+#include "Particle.h"
+#include "myEvents.h"
+#include "ES_Event.h"
+#include "string.h"
+
+class HSM{
+    public:
+        virtual bool init(void) {return true; }   // template function, can be replaced
+
+    protected:
+        virtual void startSM(ES_Event currentEvent) = 0;   // pure virtual
+        virtual ES_Event runSM(ES_Event currentEvent) = 0;     // pure virtual
+
+    private:
+
+};
+
+#endif  // _ES_HSM_H
+

@@ -1,0 +1,94 @@
+TODO
+    / RESUME: finish implementing TemplateHSMService and TemplateHSM
+        x decide on exact behavior of HSM example: LED OFF / LED ON [blink fast, blink slow]
+        x implement those ideas fully in the state diagram
+        x do one example of entry with history!
+        x answer question if not yet answered: when do you handle events in the run function vs in the during function
+            - seems like during function would be for factored out behavior, whereas
+              the run function is for separating state-dependent behavior.
+    * publish as 0.1.0 private library
+    * integrate into MFLD demo
+    * implement the dvda
+    * delete this file
+    * profit
+
+COMPLETED
+    x 8/21 fix compiler warnings
+  v x move template services and SMs to their own folder to improve clarity?
+    x  Does only code within src get published to a library.
+        A: you can filter files to not push
+
+
+################################################################################
+
+A = application, also in template then
+PV = pure virtual in class definition, implemented in template
+C = class
+N/A = No applicable
+
+Top HSM
+
+    PUBLIC
+        A: in .h file, ModuleState_t enum
+        A?: InitModuleSM(): set priority and call StartModuleSM()
+        C: PostModuleSM: normal post     <---------------- only in top level!
+        PV: RunModuleSM: custom SM for application
+            transition and event info
+            state machine
+        PV: StartModuleSM
+            set current state
+            call RunModuleSM with current event
+        A: QueryModuleSM: get current state. NOTE: no Query() method, but this seems like an omission
+
+    PRIVATE
+        A: ModuleState_t currentState
+        N/A: uint8_t priority
+        A: Module Function: DuringStateOne
+
+HSM
+    PUBLIC
+        A: in .h file, ModuleState_t enum
+        PV: RunModuleSM:
+            transition and event info
+            state machine
+        PV: StartModuleSM
+            set current state
+            call RunModuleSM with current event
+        A: QueryModuleSM: get current state
+
+    PRIVATE
+        A: define ENTRY_STATE
+        A: ModuleState_t currentState
+        N/A: uint8_t priority
+        A: Module Function: DuringStateOne
+
+
+Well, it seems like Top HSM needs to be a superclass of Service to keep scheduler sane.
+    Steps to do this:
+        In template, add StartMooduleSM() in init()
+        In template, show structure of HSM run
+        In class, add StartModuleSM as pure virtual function
+        In template, show structure of DuringStateX function
+    ... pretty simple actually
+
+Now, nested HSM has a few differences:
+    - no init function: this is fine, template can leave base class implementation
+    - no post function
+    - addition of ENTRY_STATE
+    - no underlying event queue. This IS NOT a service, so it probably makes sense
+      to implement this separately from the TopHSM (a superclass of service)
+    ... most of the service implementation of Service is actually in
+
+
+7/15
+    Can we make HSM such that a TopHSM is derived from both Service and HSM?
+        Considerations:
+            - do we want an intermediate TopHSM class, or do we just want the template
+              to derive from the two? I think having its own class might be
+              simpler for new people to use.
+            - would either need HSM's runSM to be called by Services pv run(),
+              which is easy if there is an intermediate TopHSM class
+              or change HSM.runSM() to HSM.run() so it cleverly matches the
+              Service run such that the derived class replaces both
+            - for simplifying inheritance, it seems like HSM should implement
+              the log into the template and not the class
