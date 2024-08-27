@@ -43,10 +43,10 @@ ES_Event TemplateHSM_Service::runSM(ES_Event currentEvent) {
             // Execute During function for state one. ES_ENTRY & ES_EXIT are
             // processed here allow the lowere level state machines to re-map
             // or consume the event
-            serviceLog.info("HSM_SERVICE_LED_OFF: rx'd event %d",
+            serviceLog.trace("HSM_SERVICE_LED_OFF: rx'd event %d",
                     currentEvent.EventType);
             currentEvent = duringStateLedOff(currentEvent);
-            serviceLog.info("HSM_SERVICE_LED_OFF: event after during(): %d",
+            serviceLog.trace("HSM_SERVICE_LED_OFF: event after during(): %d",
                     currentEvent.EventType);
             //process any events
             if ( currentEvent.EventType != ES_NO_EVENT ) { //If an event is active
@@ -58,7 +58,7 @@ ES_Event TemplateHSM_Service::runSM(ES_Event currentEvent) {
                         // for internal transitions, skip changing MakeTransition
                         makeTransition = true; //mark that we are taking a transition
                         // if transitioning to a state with history, change kind of entry
-                        entryEventKind.EventType = ES_ENTRY;
+                        entryEventKind.EventType = ES_ENTRY_HISTORY;
                         // optionally, consume or re-map this event for the
                         // upper-level state machine
                         returnEvent.EventType = ES_NO_EVENT;
@@ -73,10 +73,10 @@ ES_Event TemplateHSM_Service::runSM(ES_Event currentEvent) {
             // Execute During function for state one. ES_ENTRY & ES_EXIT are
             // processed here allow the lowere level state machines to re-map
             // or consume the event
-            serviceLog.info("HSM_SERVICE_LED_ON: rx'd event %d",
+            serviceLog.trace("HSM_SERVICE_LED_ON: rx'd event %d",
                     currentEvent.EventType);
             currentEvent = duringStateLedOn(currentEvent);
-            serviceLog.info("HSM_SERVICE_LED_OFF: event after during(): %d",
+            serviceLog.trace("HSM_SERVICE_LED_ON: event after during(): %d",
                     currentEvent.EventType);
             //process any events
             if ( currentEvent.EventType != ES_NO_EVENT ) { //If an event is active
@@ -103,7 +103,7 @@ ES_Event TemplateHSM_Service::runSM(ES_Event currentEvent) {
 
     // If we are making a state transition
     if (makeTransition) {
-        serviceLog.info("makeTransition!");
+        serviceLog.trace("TemplateHSMService: making transition!");
         //   Execute exit function for current state
         currentEvent.EventType = ES_EXIT;
         runSM(currentEvent);
@@ -126,8 +126,8 @@ ES_Event TemplateHSM_Service::duringStateLedOff(ES_Event event) {
     // process ES_ENTRY, ES_ENTRY_HISTORY & ES_EXIT events
     if (event.EventType == ES_ENTRY || event.EventType == ES_ENTRY_HISTORY) {
         // implement any entry actions required for this state machine
-        serviceLog.info("no action necessary to ENTER LED_OFF state");
-        // TODO(!) set LED state to be OFF
+        serviceLog.info("ENTERING LED_OFF state: setting LED off");
+        templateHsmPtr->setLedState(LOW);
 
         // after that start any lower level machines that run in this state
         //StartLowerLevelSM( Event );
@@ -166,14 +166,14 @@ ES_Event TemplateHSM_Service::duringStateLedOn(ES_Event event) {
 
         // after that start any lower level machines that run in this state
         //StartLowerLevelSM( Event );
-        serviceLog.info("duringStateLedOn: ES_ENTRY");
+        serviceLog.info("ENTERING LED_ON state, starting lower-level SM");
         templateHsmPtr->startSM(event);
         // repeat the StartxxxSM() functions for concurrent state machines
         // on the lower level
     } else if (event.EventType == ES_EXIT) {
         // on exit, give the lower levels a chance to clean up first
         //RunLowerLevelSM(Event);
-        serviceLog.info("duringStateLedOn: ES_EXIT");
+        serviceLog.info("LEAVING LED_ON state, cleaning up lower-level SM");
         templateHsmPtr->runSM(event);
         // repeat for any concurrently running state machines
         // now do any local exit functionality
@@ -182,12 +182,12 @@ ES_Event TemplateHSM_Service::duringStateLedOn(ES_Event event) {
 
         // run any lower level state machine
         // ReturnEvent = RunLowerLevelSM(Event);
-        serviceLog.info("duringStateLedOn: event = %d, %lu", event.EventType,
+        serviceLog.trace("duringStateLedOn: event = %d, %lu", event.EventType,
                 event.EventParam);
 
         returnEvent = templateHsmPtr->runSM(event);
-        serviceLog.info("duringStateLedOn: after runSM(), returnEvent event = %d, %lu",
-                event.EventType, event.EventParam);
+        serviceLog.trace("duringStateLedOn: after runSM(), returnEvent event = %d, %lu",
+                returnEvent.EventType, returnEvent.EventParam);
 
         // repeat for any concurrent lower level machines
 
@@ -201,7 +201,7 @@ ES_Event TemplateHSM_Service::duringStateLedOn(ES_Event event) {
 
 bool TemplateHSM_Service::check(void) {
     bool eventFound = false;
-    static const uint32_t kToggleOnOffPeriod_ms = 10 * 1000;
+    static const uint32_t kToggleOnOffPeriod_ms = 20 * 1000;
     static uint32_t lastTime_ms = 0;
 
     uint32_t now_ms = millis();

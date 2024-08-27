@@ -21,7 +21,7 @@ SYSTEM_MODE(SEMI_AUTOMATIC);
 
 TemplateService templateService(8, "app.svc.templateSvc");
 TemplateHSM_Service templateHsmService(8, "app.svc.templateHsmSvc");  // top level of HSM
-TemplateHSM templateHsm("app.tempHsm");  // lower-level SM in HSM
+TemplateHSM templateHsm("app.templateHsm");  // lower-level SM in HSM
 
 Service* services[] = {&templateService, &templateHsmService};
 EventChecker* eventCheckers[] = {&templateHsmService};
@@ -33,9 +33,11 @@ SerialLogHandler logHandler(LOG_LEVEL_WARN /* for non-application msgs */ , {
     {"app.svc", LOG_LEVEL_INFO},
     {"app.sched", LOG_LEVEL_WARN},
     {"app.defer", LOG_LEVEL_WARN},
-    {"app.tempHsm", LOG_LEVEL_WARN},
+    {"app.templateHsm", LOG_LEVEL_INFO},
+    {"app.svc.templateHsmSvc", LOG_LEVEL_INFO},
+    {"app.svc.templateSvc", LOG_LEVEL_WARN},
     {"svc", LOG_LEVEL_TRACE},
-    {"dfq", LOG_LEVEL_TRACE}
+    {"dfq", LOG_LEVEL_WARN}
  });
 
 void setup() {
@@ -53,7 +55,7 @@ void setup() {
 }
 
 void loop() {
-  Log.info("Loop: before sched.run()");
+  Log.trace("Loop: before sched.run()");
   sched.run();
-  Log.info("Loop: after sched.run()");
+  Log.trace("Loop: after sched.run()");
 }

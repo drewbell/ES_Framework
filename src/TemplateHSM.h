@@ -30,11 +30,11 @@ class TemplateHSM: public HSM{
     public:
         TemplateHSM(const char* logName) : log(logName) {}
 
-        // TODO(!) should the init be removed? How does init happen?
         bool init(TemplateHSM_Service* thsm);
         void startSM(ES_Event currentEvent);  // replacing base class method
         ES_Event runSM(ES_Event currentEvent);  // replacing base class method, TODO(!) public?
         inline TemplateHSMState_t queryState() { return currentState; }
+        void setLedState(bool state);
 
     private:
         ES_Event duringStateFastBlink(ES_Event event);
@@ -43,8 +43,8 @@ class TemplateHSM: public HSM{
         const TemplateHSMState_t kEntryState = HSM_StateFastBlink;
         TemplateHSMState_t currentState = kEntryState;
 
-        const uint16_t kFastBlinkPeriod_ms = 100;
-        const uint16_t kSlowBlinkPeriod_ms = 300;
+        const uint16_t kFastBlinkPeriod_ms = 550;
+        const uint16_t kSlowBlinkPeriod_ms = 1100;
 
         void timerHandler(void);
         Timer swTimer = Timer(kSlowBlinkPeriod_ms, &TemplateHSM::timerHandler,
@@ -53,7 +53,7 @@ class TemplateHSM: public HSM{
         const pin_t ledPin = D7;
 
         uint8_t blinkIndex = 0;
-        const uint8_t kBlinkModulo = 10;
+        const uint8_t kBlinkPeriodLimit = 6;  // after 4th period, change modes
 
         Logger log;
 

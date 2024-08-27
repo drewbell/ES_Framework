@@ -1,9 +1,16 @@
 TODO
-    * RESUME: finish implementing TemplateHSMService and TemplateHSM
-        * Test with and without history. Figure out where you'd specify history if
-            you wanted it.
-
-    QUESTION: when do you handle events in the run function vs in the during function
+    / RESUME: finish implementing TemplateHSMService and TemplateHSM
+        x decide on exact behavior of HSM example: LED OFF / LED ON [blink fast, blink slow]
+        x implement those ideas fully in the state diagram
+        x do one example of entry with history!
+        x answer question if not yet answered: when do you handle events in the run function vs in the during function
+            - seems like during function would be for factored out behavior, whereas
+              the run function is for separating state-dependent behavior.
+    * publish as 0.1.0 private library
+    * integrate into MFLD demo
+    * implement the dvda
+    * delete this file
+    * profit
 
 COMPLETED
     x 8/21 fix compiler warnings

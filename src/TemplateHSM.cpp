@@ -13,7 +13,7 @@ bool TemplateHSM::init(TemplateHSM_Service* thsm) {
     hsmServicePtr = thsm;
 
     pinMode(ledPin, OUTPUT);
-    digitalWrite(ledPin, LOW);
+    setLedState(LOW);
 
     return success;
 }
@@ -28,6 +28,8 @@ void TemplateHSM::startSM(ES_Event currentEvent ) {
     // is started
     if (currentEvent.EventType != ES_ENTRY_HISTORY) {
         currentState = kEntryState;
+    } else {
+        log.info("entering TemplateHSM with history, staying in state %d", currentState);
     }
 
     // call the entry function (if any) for the ENTRY_STATE
@@ -46,34 +48,37 @@ ES_Event TemplateHSM::runSM(ES_Event currentEvent) {
     switch (currentState) {
         case HSM_StateFastBlink:
             // Execute During function for state one. ES_ENTRY & ES_EXIT are
-            // processed here allow the lower level state machines to re-map
+            // processed here to allow the lower-level state machines to re-map
             // or consume the event
             currentEvent = duringStateFastBlink(currentEvent);
             //process any events
             if ( currentEvent.EventType != ES_NO_EVENT ) { //If an event is active
                 switch (currentEvent.EventType) {
-                    case ES_TOGGLE_STATES:
-                        nextState = HSM_StateSlowBlink;
+                    // case ES_TOGGLE_STATES:
+                    //     nextState = HSM_StateSlowBlink;
 
-                        // for internal transitions, skip changing MakeTransition
-                        makeTransition = true; //mark that we are taking a transition
-                        // if transitioning to a state with history, change kind of entry
-                        entryEventKind.EventType = ES_ENTRY_HISTORY;
-                        // optionally, consume or re-map this event for the
-                        // upper-level state machine
-                        returnEvent.EventType = ES_NO_EVENT;
-                        break;
+                    //     // for internal transitions, skip changing MakeTransition
+                    //     makeTransition = true; //mark that we are taking a transition
+                    //     // if transitioning to a state with history, change kind of entry
+                    //     entryEventKind.EventType = ES_ENTRY;
+                    //     // optionally, consume or re-map this event for the
+                    //     // upper-level state machine
+                    //     returnEvent.EventType = ES_NO_EVENT;
+                    //     break;
                     case ES_TIMEOUT:
                         if (currentEvent.EventParam == TIMER_LED_BLINK) {
                             returnEvent.EventType = ES_NO_EVENT;
-                            if (blinkIndex >= kBlinkModulo - 1) {
-                                log.info("internal transition to slow blink");
+                            if (blinkIndex >= kBlinkPeriodLimit) {
+                                blinkIndex = 0;
+                                log.info("internal transition to slow blink, "
+                                        "resetting blinkIndex to %d", blinkIndex);
                                 swTimer.changePeriod(kSlowBlinkPeriod_ms);
                                 makeTransition = false;
                                 currentState = HSM_StateSlowBlink;
-                            } else {
-                                digitalWrite(ledPin, !digitalRead(ledPin));
                             }
+                            bool newLedState = !(blinkIndex % 2);
+                            log.info("newLedState=%d", newLedState);
+                            setLedState(newLedState);
                         }
                         break;
                     // repeat cases as required for relevant events
@@ -83,34 +88,37 @@ ES_Event TemplateHSM::runSM(ES_Event currentEvent) {
 
         case HSM_StateSlowBlink:
             // Execute During function for state one. ES_ENTRY & ES_EXIT are
-            // processed here allow the lowere level state machines to re-map
+            // processed here to allow the lower-level state machines to re-map
             // or consume the event
             currentEvent = duringStateSlowBlink(currentEvent);
             //process any events
             if ( currentEvent.EventType != ES_NO_EVENT ) { //If an event is active
                 switch (currentEvent.EventType) {
-                    case ES_TOGGLE_STATES:
-                        nextState = HSM_StateFastBlink;
+                    // case ES_TOGGLE_STATES:
+                    //     nextState = HSM_StateFastBlink;
 
-                        // for internal transitions, skip changing MakeTransition
-                        makeTransition = true; //mark that we are taking a transition
-                        // if transitioning to a state with history change kind of entry
-                        entryEventKind.EventType = ES_ENTRY_HISTORY;
-                        // optionally, consume or re-map this event for the upper
-                        // level state machine
-                        returnEvent.EventType = ES_NO_EVENT;
-                        break;
+                    //     // for internal transitions, skip changing MakeTransition
+                    //     makeTransition = true; //mark that we are taking a transition
+                    //     // if transitioning to a state with history change kind of entry
+                    //     entryEventKind.EventType = ES_ENTRY_HISTORY;
+                    //     // optionally, consume or re-map this event for the upper
+                    //     // level state machine
+                    //     returnEvent.EventType = ES_NO_EVENT;
+                    //     break;
                     case ES_TIMEOUT:
                         if (currentEvent.EventParam == TIMER_LED_BLINK) {
                             returnEvent.EventType = ES_NO_EVENT;
-                            if (blinkIndex >= kBlinkModulo - 1) {
-                                log.info("internal transition to fast blink");
+                            if (blinkIndex >= kBlinkPeriodLimit) {
+                                blinkIndex = 0;
+                                log.info("internal transition to fast blink, "
+                                        "resetting blinkIndex to %d", blinkIndex);
                                 swTimer.changePeriod(kFastBlinkPeriod_ms);
                                 makeTransition = false;
                                 currentState = HSM_StateFastBlink;
-                            } else {
-                                digitalWrite(ledPin, !digitalRead(ledPin));
                             }
+                            bool newLedState = !(blinkIndex % 2);
+                            log.info("newLedState=%d", newLedState);
+                            setLedState(newLedState);
                         }
                         break;
                     // repeat cases as required for relevant events
@@ -146,10 +154,10 @@ ES_Event TemplateHSM::duringStateFastBlink(ES_Event event) {
         // implement any entry actions required for this state machine
 
         // make sure timer is on fast blink perod and start it with LED ON
-        log.info("duringStateFastBlink: ES_ENTRY");
+        log.trace("duringStateFastBlink: ES_ENTRY");
         swTimer.changePeriod(kFastBlinkPeriod_ms);
-        digitalWrite(ledPin, HIGH);
         blinkIndex = 0;
+        setLedState(!(blinkIndex % 2));
 
         // after that start any lower level machines that run in this state
         //StartLowerLevelSM( Event );
@@ -160,12 +168,11 @@ ES_Event TemplateHSM::duringStateFastBlink(ES_Event event) {
         //RunLowerLevelSM(Event);
         // repeat for any concurrently running state machines
         // now do any local exit functionality
-        log.info("duringStateFastBlink: ES_EXIT");
+        log.trace("duringStateFastBlink: ES_EXIT");
         swTimer.stop();
-        digitalWrite(ledPin, LOW);
     } else {
-        // do the 'during' function for this s
-        log.info("duringStateSlowBlink: event = %d, %lu", event.EventType,
+        // do the 'during' function for this state
+        log.trace("duringStateSlowBlink: event = %d, %lu", event.EventType,
                 event.EventParam);
 
         // run any lower level state machine
@@ -189,10 +196,10 @@ ES_Event TemplateHSM::duringStateSlowBlink(ES_Event event) {
         // implement any entry actions required for this state machine
 
         // make sure timer is on fast blink perod and start it with LED ON
-        log.info("duringStateSlowBlink: ES_ENTRY");
+        log.trace("duringStateSlowBlink: ES_ENTRY");
         swTimer.changePeriod(kSlowBlinkPeriod_ms);
-        digitalWrite(ledPin, HIGH);
         blinkIndex = 0;
+        setLedState(!(blinkIndex % 2));
 
         // after that start any lower level machines that run in this state
         //StartLowerLevelSM( Event );
@@ -203,12 +210,11 @@ ES_Event TemplateHSM::duringStateSlowBlink(ES_Event event) {
         //RunLowerLevelSM(Event);
         // repeat for any concurrently running state machines
         // now do any local exit functionality
-        log.info("duringStateSlowBlink: ES_EXIT");
+        log.trace("duringStateSlowBlink: ES_EXIT");
         swTimer.stop();
-        digitalWrite(ledPin, LOW);
     } else {
         // do the 'during' function for this state
-        log.info("duringStateSlowBlink: event = %d, %lu", event.EventType,
+        log.trace("duringStateSlowBlink: event = %d, %lu", event.EventType,
                 event.EventParam);
 
         // run any lower level state machine
@@ -225,7 +231,11 @@ ES_Event TemplateHSM::duringStateSlowBlink(ES_Event event) {
 }
 
 void TemplateHSM::timerHandler(void) {
-    blinkIndex = (blinkIndex + 1) % kBlinkModulo;
+    blinkIndex += 1;
     ES_Event thisEvent = {ES_TIMEOUT, TIMER_LED_BLINK};
     hsmServicePtr->post(thisEvent);
+}
+
+void TemplateHSM::setLedState(bool state) {
+    digitalWrite(ledPin, state);
 }

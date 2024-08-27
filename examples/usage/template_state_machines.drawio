@@ -1,6 +1,6 @@
 <mxfile host="65bd71144e">
     <diagram id="1clIFdW2BJ78LOHg_4fE" name="HSM">
-        <mxGraphModel dx="145" dy="1660" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="850" pageHeight="1100" math="0" shadow="0">
+        <mxGraphModel dx="10" dy="719" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="850" pageHeight="1100" math="0" shadow="0">
             <root>
                 <mxCell id="0"/>
                 <mxCell id="1" parent="0"/>
@@ -14,7 +14,7 @@
                     <mxGeometry x="70" y="150" width="220" height="140" as="geometry"/>
                 </mxCell>
                 <mxCell id="6_VE9gcb3Ts6eblizIGN-29" value="LED_ON" style="swimlane;strokeWidth=3;strokeColor=#BD7000;fillColor=#f0a30a;fontColor=#000000;labelBackgroundColor=none;glass=0;gradientColor=none;container=0;fontStyle=1" parent="6_VE9gcb3Ts6eblizIGN-18" vertex="1">
-                    <mxGeometry x="480" y="138" width="660" height="330" as="geometry"/>
+                    <mxGeometry x="480" y="138" width="660" height="432" as="geometry"/>
                 </mxCell>
                 <mxCell id="6_VE9gcb3Ts6eblizIGN-34" value="SLOW_BLINK" style="swimlane;strokeWidth=3;strokeColor=#BD7000;fillColor=#f0a30a;fontColor=#000000;labelBackgroundColor=none;glass=0;gradientColor=none;container=0;fontStyle=0" parent="6_VE9gcb3Ts6eblizIGN-29" vertex="1">
                     <mxGeometry x="390" y="80" width="207.5" height="150" as="geometry"/>
@@ -32,8 +32,8 @@
                         </Array>
                     </mxGeometry>
                 </mxCell>
-                <mxCell id="6_VE9gcb3Ts6eblizIGN-38" value="ES_TIMEOUT&lt;br&gt;(LED_BLINK_TIMER)" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;shadow=0;glass=0;labelBackgroundColor=none;strokeWidth=3;fontSize=10;fontColor=#000000;" parent="6_VE9gcb3Ts6eblizIGN-29" vertex="1">
-                    <mxGeometry x="290" y="120" width="60" height="30" as="geometry"/>
+                <mxCell id="6_VE9gcb3Ts6eblizIGN-38" value="ES_TIMEOUT&lt;br&gt;(LED_BLINK_TIMER)&lt;br&gt;guard: blinkCount &amp;gt;= kBlinkPeriodLimit" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;shadow=0;glass=0;labelBackgroundColor=none;strokeWidth=3;fontSize=10;fontColor=#000000;" parent="6_VE9gcb3Ts6eblizIGN-29" vertex="1">
+                    <mxGeometry x="270" y="90" width="100" height="60" as="geometry"/>
                 </mxCell>
                 <mxCell id="6_VE9gcb3Ts6eblizIGN-39" value="" style="edgeStyle=segmentEdgeStyle;endArrow=classic;html=1;fontColor=#000000;strokeColor=#000000;exitX=0;exitY=0.75;exitDx=0;exitDy=0;entryX=1;entryY=0.75;entryDx=0;entryDy=0;" parent="6_VE9gcb3Ts6eblizIGN-29" source="6_VE9gcb3Ts6eblizIGN-34" target="6_VE9gcb3Ts6eblizIGN-33" edge="1">
                     <mxGeometry width="50" height="50" relative="1" as="geometry">
@@ -45,8 +45,8 @@
                         </Array>
                     </mxGeometry>
                 </mxCell>
-                <mxCell id="6_VE9gcb3Ts6eblizIGN-46" value="ES_TIMEOUT&lt;br&gt;(LED_BLINK_TIMER)" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;shadow=0;glass=0;labelBackgroundColor=none;strokeWidth=3;fontSize=10;fontColor=#000000;" parent="6_VE9gcb3Ts6eblizIGN-29" vertex="1">
-                    <mxGeometry x="300" y="195" width="60" height="30" as="geometry"/>
+                <mxCell id="6_VE9gcb3Ts6eblizIGN-46" value="ES_TIMEOUT&lt;br&gt;(LED_BLINK_TIMER)&lt;br&gt;guard: blinkCount &amp;gt;= kBlinkPeriodLimit" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;shadow=0;glass=0;labelBackgroundColor=none;strokeWidth=3;fontSize=10;fontColor=#000000;" parent="6_VE9gcb3Ts6eblizIGN-29" vertex="1">
+                    <mxGeometry x="245" y="212" width="150" height="30" as="geometry"/>
                 </mxCell>
                 <mxCell id="6_VE9gcb3Ts6eblizIGN-51" value="" style="ellipse;whiteSpace=wrap;html=1;fillColor=#000000;fontColor=#000000;" parent="6_VE9gcb3Ts6eblizIGN-29" vertex="1">
                     <mxGeometry x="20" y="35" width="20" height="20" as="geometry"/>
@@ -59,6 +59,32 @@
                             <mxPoint x="102" y="45"/>
                         </Array>
                     </mxGeometry>
+                </mxCell>
+                <mxCell id="3" value="" style="edgeStyle=segmentEdgeStyle;endArrow=classic;html=1;fontColor=#000000;strokeColor=#000000;exitX=0.75;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=1;entryDx=0;entryDy=0;" parent="6_VE9gcb3Ts6eblizIGN-29" source="6_VE9gcb3Ts6eblizIGN-33" target="6_VE9gcb3Ts6eblizIGN-33" edge="1">
+                    <mxGeometry width="50" height="50" relative="1" as="geometry">
+                        <mxPoint x="150" y="277" as="sourcePoint"/>
+                        <mxPoint x="110" y="232" as="targetPoint"/>
+                        <Array as="points">
+                            <mxPoint x="206" y="282"/>
+                            <mxPoint x="154" y="282"/>
+                        </Array>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="4" value="" style="edgeStyle=segmentEdgeStyle;endArrow=classic;html=1;fontColor=#000000;strokeColor=#000000;exitX=0.75;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=1;entryDx=0;entryDy=0;" parent="6_VE9gcb3Ts6eblizIGN-29" source="6_VE9gcb3Ts6eblizIGN-34" target="6_VE9gcb3Ts6eblizIGN-34" edge="1">
+                    <mxGeometry width="50" height="50" relative="1" as="geometry">
+                        <mxPoint x="541.875" y="240" as="sourcePoint"/>
+                        <mxPoint x="490" y="240" as="targetPoint"/>
+                        <Array as="points">
+                            <mxPoint x="546" y="282"/>
+                            <mxPoint x="494" y="282"/>
+                        </Array>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="5" value="ES_TIMEOUT&lt;br&gt;(LED_BLINK_TIMER)&lt;br&gt;guard: blinkCount != blinkModulo - 1" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;shadow=0;glass=0;labelBackgroundColor=none;strokeWidth=3;fontSize=10;fontColor=#000000;" parent="6_VE9gcb3Ts6eblizIGN-29" vertex="1">
+                    <mxGeometry x="130" y="292" width="100" height="60" as="geometry"/>
+                </mxCell>
+                <mxCell id="6" value="ES_TIMEOUT&lt;br&gt;(LED_BLINK_TIMER)&lt;br&gt;guard: blinkCount != blinkModulo - 1" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;shadow=0;glass=0;labelBackgroundColor=none;strokeWidth=3;fontSize=10;fontColor=#000000;" parent="6_VE9gcb3Ts6eblizIGN-29" vertex="1">
+                    <mxGeometry x="470" y="292" width="100" height="60" as="geometry"/>
                 </mxCell>
                 <mxCell id="6_VE9gcb3Ts6eblizIGN-17" value="" style="ellipse;whiteSpace=wrap;html=1;fillColor=#000000;fontColor=#000000;" parent="6_VE9gcb3Ts6eblizIGN-18" vertex="1">
                     <mxGeometry x="60" y="80" width="20" height="20" as="geometry"/>
@@ -89,12 +115,16 @@
                         <mxPoint x="399.9999999999998" y="380" as="sourcePoint"/>
                         <mxPoint x="189.99999999999977" y="300" as="targetPoint"/>
                         <Array as="points">
-                            <mxPoint x="480" y="220"/>
+                            <mxPoint x="390" y="220"/>
+                            <mxPoint x="390" y="246"/>
                         </Array>
                     </mxGeometry>
                 </mxCell>
                 <mxCell id="6_VE9gcb3Ts6eblizIGN-69" value="ES_TOGGLE_STATES" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;shadow=0;glass=0;labelBackgroundColor=none;strokeWidth=3;fontSize=10;fontColor=#000000;" parent="6_VE9gcb3Ts6eblizIGN-18" vertex="1">
                     <mxGeometry x="350" y="190" width="60" height="30" as="geometry"/>
+                </mxCell>
+                <mxCell id="7" value="Summary of Behavior&lt;br&gt;&amp;nbsp; - ES_TOGGLE posted by template service HSM every 10s&lt;br&gt;&amp;nbsp; - When in LED_ON, blink at a certain speed for kBlinkPeriodLimit (ON, OFF = 2), then switch modes, starting in ON again." style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=top;whiteSpace=wrap;rounded=0;shadow=0;glass=0;labelBackgroundColor=none;strokeWidth=3;fontSize=10;fontColor=#000000;" vertex="1" parent="6_VE9gcb3Ts6eblizIGN-18">
+                    <mxGeometry x="30" y="480" width="350" height="120" as="geometry"/>
                 </mxCell>
             </root>
         </mxGraphModel>
