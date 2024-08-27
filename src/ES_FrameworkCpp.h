@@ -1,12 +1,12 @@
 /*
   ES_Scheduler.h - A service scheduler for particle IOT devices, which run
-  an arduino-style interface layer over FreeRTOS. The scheduler is based on 
-  Ed Carryer's Events and Services Framework from the Stanford course series 
-  ME218, as well as on Alan Burlison's task scheduler below: 
+  an arduino-style interface layer over FreeRTOS. The scheduler is based on
+  Ed Carryer's Events and Services Framework from the Stanford course series
+  ME218, as well as on Alan Burlison's task scheduler below:
   AB: http://bleaklow.com/2010/07/20/a_very_simple_arduino_task_manager.html
-  
+
   Created by Drew Bell, 12/3/2019
-  Amber Agriculture, Inc. 
+  Amber Agriculture, Inc.
 */
 
 #ifndef _ES_FRAMEWORKCPP_H

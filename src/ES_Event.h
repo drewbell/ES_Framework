@@ -1,7 +1,7 @@
 /*
-  ES_Event.h - a definition of an ES_Event 
+  ES_Event.h - a definition of an ES_Event
   Created by Drew Bell, 3/29/2021
-  Amber Agriculture, Inc. 
+  Amber Agriculture, Inc.
 */
 
 #ifndef _ES_EVENT_H

@@ -1,0 +1,4 @@
+target/*
+firmware.bin
+.vscode/*
+hsm_TODO.txt

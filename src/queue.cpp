@@ -1,8 +1,8 @@
 /*
   queue.cpp - a basic queue implementation using Templates in C++
-  Code based on Queue model in Ed Carryer's Events and Services Framework 
+  Code based on Queue model in Ed Carryer's Events and Services Framework
   Adapted by Drew Bell, 3/29/2021
-  Amber Agriculture, Inc. 
+  Amber Agriculture, Inc.
 */
 
 #include "queue.h"
@@ -10,23 +10,23 @@
 #ifndef TEST_QUEUE
     #include "myEvents.h"
 #endif
- 
+
 // Constructor to initialize a queue
 template <class X> Queue<X>::Queue(uint8_t size) {
     arr = new X[size];  // TODO don't assume memory allocation succeeds
-    queueSize_ = size - 1;  
+    queueSize_ = size - 1;
     currentIndex_ = 0;
     numEntries_ = 0;
 }
 
 template <class X> Queue<X>::~Queue(void) {
     delete[] arr;   // free the entire array the arr is pointing to
-}   
- 
+}
+
 // Utility function to dequeue the front element
 // returns true if an item was dequeued
 template <class X> bool Queue<X>::dequeue(X* itemPtr) volatile {
-    bool itemDequeued = false; 
+    bool itemDequeued = false;
 
     if (!isEmpty()) {   // don't allow underflow (dequeue when no item in queue)
         #ifndef TEST_QUEUE
@@ -40,17 +40,17 @@ template <class X> bool Queue<X>::dequeue(X* itemPtr) volatile {
                 currentIndex_ = currentIndex_ % queueSize_;
             }
             numEntries_--;
-            itemDequeued = true; 
+            itemDequeued = true;
         #ifndef TEST_QUEUE
         }
         #endif
     }
     return itemDequeued;
 }
- 
+
 // Utility function to add an item to the queue
 template <class X> bool Queue<X>::enqueue(X item) volatile {
-    bool retval = false; 
+    bool retval = false;
 
     // check for queue overflow
     if (numEntries_ < queueSize_) {
@@ -66,7 +66,7 @@ template <class X> bool Queue<X>::enqueue(X item) volatile {
     }
     return retval;
 }
- 
+
 // Utility function to return the front element of the queue
 template <class X> bool Queue<X>::peek(X* itemPtr) volatile {
     bool retval = false;
@@ -78,30 +78,30 @@ template <class X> bool Queue<X>::peek(X* itemPtr) volatile {
 
     return retval;
 }
- 
+
 // Utility function to check if the queue is empty or not
 template <class X> bool Queue<X>::isEmpty(void) volatile {
     return !numEntries_;
 }
- 
+
 // Utility function to check if the queue is full or not
 template <class X> bool Queue<X>::isFull(void) volatile {
     return numEntries_ >= queueSize_;
 }
 
-// note to self: 
+// note to self:
 // compile this with "g++ src/queue.cpp -o src/queue", then run with ./src/queue.exe
 #ifdef TEST_QUEUE
 int main() {
     // create a queue of capacity 4
     const uint8_t kQueueSize = 4;
     Queue<string> q(kQueueSize);
-    string dq; 
-    string peek; 
-    
+    string dq;
+    string peek;
+
     bool hasElems = q.peek(&peek);
     cout << "The queue has elements: " << hasElems << endl << endl;
-    
+
     cout << "The queue has " << (int) q.getNumEntries() << " element(s)." << endl;
     q.enqueue("a");
     cout << "The queue has " << (int) q.getNumEntries() << " element(s)." << endl;
@@ -116,9 +116,9 @@ int main() {
 
     q.dequeue(&dq);
     cout << dq << " dequeued" << endl;
- 
+
     q.enqueue("d");
- 
+
     cout << "The queue size is " << (int) q.getNumEntries() << endl;
     q.dequeue(&dq);
     cout << dq << " dequeued" << endl;
@@ -126,7 +126,7 @@ int main() {
     cout << dq << " dequeued" << endl;
     q.dequeue(&dq);
     cout << dq << " dequeued" << endl;
- 
+
     if (q.isEmpty()) {
         cout << "The queue is empty\n";
     }
@@ -150,9 +150,9 @@ int main() {
     if (q.getNumEntries() != 3) {
         testOk = false;
     }
-    
+
     cout << "Midway: The queue has " << (int) q.getNumEntries() << " element(s)." << endl;
-    
+
     for (int i = 0; i < kOverflow; i++) {
         if(q.dequeue(&dq)) {
             cout << dq << " dequeued" << endl;
@@ -160,7 +160,7 @@ int main() {
             cout << "nothing dequeued" << endl;
         }
     }
-        
+
     cout << "Done: The queue has " << (int) q.getNumEntries() << " element(s)." << endl;
     if (q.getNumEntries() != 0) {
         testOk = false;
@@ -172,4 +172,4 @@ int main() {
 
 #endif
 
-template class Queue<ES_Event>; // tell compiler which template we'll use 
+template class Queue<ES_Event>; // tell compiler which template we'll use

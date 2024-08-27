@@ -1,7 +1,7 @@
 /*
-  TemplateService.h - Template Service of C++ Events and Services 
+  TemplateService.h - Template Service of C++ Events and Services
   Created by Drew Bell, 12/3/2019
-  Amber Agriculture, Inc. 
+  Amber Agriculture, Inc.
 */
 
 #ifndef _TEMPLATE_SERVICE_H
@@ -14,17 +14,17 @@
 
 typedef enum { InitialState, StateA, StateB} TemplateState_t;
 
-// Test Defines: 
-#define TEST_PACKING
+// Test Defines:
+//#define TEST_PACKING    // TODO(^) why was test packing causing panic on 7/25/24?
 //#define TEST_DEFER
 
 class DeferralQueue;  // forward declare
 
 class TemplateService : public Service {
   public:
-    TemplateService(uint8_t queueSize, const char* logName): Service(queueSize, logName), 
-        deferralQueue(8, &TemplateService::recallPost, *this, "dfq.tmp" ), log(logName) {}
-    
+    TemplateService(uint8_t queueSize, const char* logName): Service(queueSize, logName),
+        deferralQueue(8, &TemplateService::recallPost, *this, "dfq.tmp") {}
+
     bool init(void);                        /* replacing base class method */
     TemplateState_t queryState(void) { return currentState;}
     bool recallPost(ES_Event thisEvent);
@@ -36,12 +36,11 @@ class TemplateService : public Service {
     bool recallDeferredEventsManually(void);
     void postToMyself(void);
 
-    Timer periodicTimer = Timer(500, &TemplateService::postToMyself, *this);    
-    // add more private methods here 
+    Timer periodicTimer = Timer(500, &TemplateService::postToMyself, *this);
+    // add more private methods here
 
-    TemplateState_t currentState; 
-    DeferralQueue deferralQueue; 
-    Logger log;
+    TemplateState_t currentState;
+    DeferralQueue deferralQueue;
     // Add other private variables here
 };
 

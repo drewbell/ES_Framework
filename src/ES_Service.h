@@ -2,7 +2,7 @@
   ES_Service.h - a base class for services to be converted into a derived
   class and run on the ES_Scheduler
   Created by Drew Bell, 12/3/2019
-  Amber Agriculture, Inc. 
+  Amber Agriculture, Inc.
 */
 
 #ifndef _ES_SERVICE_H
@@ -17,8 +17,8 @@
 
 class Service {
   public:
-    Service(uint8_t queueSize, const char* logName) : queue(queueSize), 
-        serviceLog(modifyLogName(logName)) {}
+    Service(uint8_t queueSize, const char* logServiceName) : queue(queueSize),
+        log(logServiceName) {}
 
     virtual bool init(void) {return true; }   // template function, can be replaced
     bool post(ES_Event thisEvent);
@@ -29,21 +29,13 @@ class Service {
                                       // allowing the person writing the service
                                       // to have 218-style run param and return
                                       // values
-    
-  protected: 
+
+  protected:
     virtual ES_Event run(ES_Event thisEvent) = 0;   // pure virtual
     EventQueue queue;
-  
-  private: 
+    Logger log;    // TODO change this to 'log' to shorten
 
-    const char* modifyLogName(const char* name);
-    
-    // WARNING: this must be above the service logger for the prepending to work
-    static const uint8_t kBufSize = 32;
-    char newNameBuf[kBufSize] = "svc.";
-
-    Logger serviceLog;
-
+  private:
 
 };
 
