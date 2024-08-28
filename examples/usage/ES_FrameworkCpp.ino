@@ -6,7 +6,6 @@
  *
  */
 
-#include "myEvents.h"
 #include "ES_FrameworkCpp.h"
 #include "TemplateService.h"
 #include "TemplateHSMService.h"

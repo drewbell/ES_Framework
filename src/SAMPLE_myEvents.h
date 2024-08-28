@@ -3,27 +3,26 @@
  */
 
 /*
-
 #ifndef _MY_EVENTS_H
 #define _MY_EVENTS_H
 
-/****************************************************************************/
 // Name/define the events of interest
 // Universal events occupy the lowest entries, followed by user-defined events
 
-/*
 typedef enum {  ES_NO_EVENT = 0,
                 ES_ERROR,  // used to indicate an error from the service
                 ES_INIT,   // used to transition from initial pseudo-state
                 ES_TIMEOUT, // signals that the timer has expired
                 ES_SHORT_TIMEOUT, // signals that a short timer has expired
+                ES_ENTRY,   // signals entry into an HSM
+                ES_ENTRY_HISTORY,   // signals entry into an HSM back into the last state
+                ES_EXIT,    // signals exit from an HSM
                 // User-defined events start here
-                ES_TOGGLE_STATES} ES_EventTyp_t ;
+                ES_TOGGLE_STATES,
+                ES_FILL_EVENT,
+                ES_DEFER_EXAMPLE} ES_EventTyp_t ;
 
-
+typedef enum {  TIMER_LED_BLINK = 0 } TimerParam_t;
 
 #endif      // _MY_EVENTS_H
-
 */
-
-

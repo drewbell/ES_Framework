@@ -6,8 +6,8 @@ TODO
         x answer question if not yet answered: when do you handle events in the run function vs in the during function
             - seems like during function would be for factored out behavior, whereas
               the run function is for separating state-dependent behavior.
-    * publish as 0.1.0 private library
-    * integrate into MFLD demo
+    x publish as 0.1.0 -> 0.1.1 private library
+    x integrate into MFLD demo
     * implement the dvda
     * delete this file
     * profit

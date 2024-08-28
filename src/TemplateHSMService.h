@@ -11,8 +11,8 @@
 #include "Particle.h"
 #include "ES_FrameworkCpp.h"
 #include "ES_HSM_Service.h"
-#include "TemplateHSM.h"
 #include "ES_HSM.h"
+#include "TemplateHSM.h"
 #include "myEvents.h"
 
 typedef enum {
