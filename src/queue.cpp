@@ -1,9 +1,14 @@
 /*
-  queue.cpp - a basic queue implementation using Templates in C++
-  Code based on Queue model in Ed Carryer's Events and Services Framework
-  Adapted by Drew Bell, 3/29/2021
-  Amber Agriculture, Inc.
-*/
+ * SPDX-FileCopyrightText: 2019-2025 Amber Agriculture, Inc.
+ * SPDX-FileCopyrightText: 2026 Drew Bell
+ * SPDX-License-Identifier: MIT
+ *
+ * queue.cpp - a basic queue implementation using Templates in C++
+ * Code based on Queue model in Ed Carryer's Events and Services Framework
+ * Adapted by Drew Bell, 3/29/2021
+ * Amber Agriculture, Inc.
+ */
+
 
 #include "queue.h"
 #include "ES_Event.h"

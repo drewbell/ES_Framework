@@ -1,9 +1,13 @@
 /*
-  ES_DeferRecall.h - a class built upon the queue template that allows for
-  temporarily deferring events and then recalling them at a later time
-  Created by Drew Bell, 3/30/2021
-  Amber Agriculture, Inc.
-*/
+ * SPDX-FileCopyrightText: 2019-2025 Amber Agriculture, Inc.
+ * SPDX-FileCopyrightText: 2026 Drew Bell
+ * SPDX-License-Identifier: MIT
+ *
+ * ES_DeferRecall.h - a class built upon the queue template that allows for
+ * temporarily deferring events and then recalling them at a later time
+ * Created by Drew Bell, 3/30/2021
+ * Amber Agriculture, Inc.
+ */
 
 #ifndef _ES_DEFER_RECALL_H
 #define _ES_DEFER_RECALL_H

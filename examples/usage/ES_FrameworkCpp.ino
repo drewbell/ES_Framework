@@ -1,9 +1,12 @@
 /*
+ * SPDX-FileCopyrightText: 2019-2025 Amber Agriculture, Inc.
+ * SPDX-FileCopyrightText: 2026 Drew Bell
+ * SPDX-License-Identifier: MIT
+ * 
  * Project ES_FrameworkCpp
  * Description: A Cpp Events and Services Framework
  * Author: Drew Bell
  * Date: 1/8/2020
- *
  */
 
 #include "ES_FrameworkCpp.h"

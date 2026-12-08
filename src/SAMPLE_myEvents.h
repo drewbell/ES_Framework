@@ -1,6 +1,12 @@
-/* THIS IS AN EXAMPLE ONLY. COPY INTO YOUR OWN FILE NAMED myEvents.h
+/*
+ * SPDX-FileCopyrightText: 2019-2025 Amber Agriculture, Inc.
+ * SPDX-FileCopyrightText: 2026 Drew Bell
+ * SPDX-License-Identifier: MIT
+ *
+ * THIS IS AN EXAMPLE ONLY. COPY INTO YOUR OWN FILE NAMED myEvents.h
  * PLACED IN THE SAME SOURCE FILE AS THE .INO FILE
  */
+
 
 /*
 #ifndef _MY_EVENTS_H

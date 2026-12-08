@@ -1,9 +1,14 @@
 /*
-  TemplateHSM_Service - Template top-level HSM Service running on the
-    C++ Events and Services Framework.
-  Created by Drew Bell, 7/15/2024
-  Amber Agriculture, Inc.
-*/
+ * SPDX-FileCopyrightText: 2019-2025 Amber Agriculture, Inc.
+ * SPDX-FileCopyrightText: 2026 Drew Bell
+ * SPDX-License-Identifier: MIT
+ *
+ * TemplateHSM_Service - Template top-level HSM Service running on the
+ * C++ Events and Services Framework.
+ * Created by Drew Bell, 7/15/2024
+ * Amber Agriculture, Inc.
+ */
+
 
 #include "TemplateHSMService.h"
 

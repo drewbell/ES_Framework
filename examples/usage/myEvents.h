@@ -1,3 +1,9 @@
+/*
+ * SPDX-FileCopyrightText: 2019-2025 Amber Agriculture, Inc.
+ * SPDX-FileCopyrightText: 2026 Drew Bell
+ * SPDX-License-Identifier: MIT
+ */
+
 #ifndef _MY_EVENTS_EXAMPLE_H
 #define _MY_EVENTS_EXAMPLE_H
 

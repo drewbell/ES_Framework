@@ -1,11 +1,16 @@
 /*
-  TemplateHSM - Template HSM module running on the C++ Events and Services Framework.
-    This template shows how a lower-level state machine in an heirarchical state
-    machine (HSM) should be implemented. This state machine should fall under
-    a higher-level HSM Service.
-  Created by Drew Bell, 7/15/2024
-  Amber Agriculture, Inc.
-*/
+ * SPDX-FileCopyrightText: 2019-2025 Amber Agriculture, Inc.
+ * SPDX-FileCopyrightText: 2026 Drew Bell
+ * SPDX-License-Identifier: MIT
+ *
+ * TemplateHSM - Template HSM module running on the C++ Events and Services Framework.
+ * This template shows how a lower-level state machine in an heirarchical state
+ * machine (HSM) should be implemented. This state machine should fall under
+ * a higher-level HSM Service.
+ * Created by Drew Bell, 7/15/2024
+ * Amber Agriculture, Inc.
+ */
+
 
 #ifndef _TEMPLATE_HSM_H
 #define _TEMPLATE_HSM_H

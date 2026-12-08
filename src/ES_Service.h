@@ -1,9 +1,14 @@
 /*
-  ES_Service.h - a base class for services to be converted into a derived
-  class and run on the ES_Scheduler
-  Created by Drew Bell, 12/3/2019
-  Amber Agriculture, Inc.
-*/
+ * SPDX-FileCopyrightText: 2019-2025 Amber Agriculture, Inc.
+ * SPDX-FileCopyrightText: 2026 Drew Bell
+ * SPDX-License-Identifier: MIT
+ *
+ * ES_Service.h - a base class for services to be converted into a derived
+ * class and run on the ES_Scheduler
+ * Created by Drew Bell, 12/3/2019
+ * Amber Agriculture, Inc.
+ */
+
 
 #ifndef _ES_SERVICE_H
 #define _ES_SERVICE_H

@@ -1,8 +1,13 @@
 /*
-  TemplateService.cpp - Template Service of C++ Events and Services
-  Created by Drew Bell, 12/3/2019
-  Amber Agriculture, Inc.
-*/
+ * SPDX-FileCopyrightText: 2019-2025 Amber Agriculture, Inc.
+ * SPDX-FileCopyrightText: 2026 Drew Bell
+ * SPDX-License-Identifier: MIT
+ *
+ * TemplateService.cpp - Template Service of C++ Events and Services
+ * Created by Drew Bell, 12/3/2019
+ * Amber Agriculture, Inc.
+ */
+
 
 #include "TemplateService.h"
 
