@@ -16,7 +16,7 @@
 #define _TEMPLATE_HSM_H
 
 #include "Particle.h"
-#include "ES_FrameworkCpp.h"
+#include "ES_Framework.h"
 #include "ES_HSM.h"
 #include "ES_HSM_Service.h"
 #include "TemplateHSMService.h"

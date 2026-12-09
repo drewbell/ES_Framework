@@ -14,12 +14,12 @@
  */
 
 
-#ifndef _ES_FRAMEWORKCPP_H
-#define _ES_FRAMEWORKCPP_H
+#ifndef _ES_Framework_H
+#define _ES_Framework_H
 
 #include "ES_Service.h"
 #include "ES_Scheduler.h"
 #include "ES_EventChecker.h"
 #include "ES_DeferRecall.h"
 
-#endif //_ES_FRAMEWORKCPP_H
+#endif //_ES_Framework_H

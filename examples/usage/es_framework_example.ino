@@ -3,13 +3,13 @@
  * SPDX-FileCopyrightText: 2026 Drew Bell
  * SPDX-License-Identifier: MIT
  * 
- * Project ES_FrameworkCpp
+ * Project ES_Framework
  * Description: A Cpp Events and Services Framework
  * Author: Drew Bell
  * Date: 1/8/2020
  */
 
-#include "ES_FrameworkCpp.h"
+#include "ES_Framework.h"
 #include "TemplateService.h"
 #include "TemplateHSMService.h"
 
@@ -33,7 +33,7 @@ SYSTEM_MODE(SEMI_AUTOMATIC);
 /* SPECIAL NOTE:
  * To compile this example, use the following command:
  * (1) uncomment line 4 in examples/usage/myEvents.h, relating to #define EXAMPLE_EVENTS
- * (2) particle compile electron examples/usage/ES_FrameworkCpp.ino examples/usage/myEvents.h src --saveTo firmware.bin"
+ * (2) particle compile electron examples/usage/ES_Framework.ino examples/usage/myEvents.h src --saveTo firmware.bin"
  */
 
 TemplateService templateService(8, "app.svc.templateSvc");

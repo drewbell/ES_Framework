@@ -1,26 +1,26 @@
-# ES_FrameworkCpp
+# ES_Framework
 
-A Particle library containing the ES_FrameworkCpp, a lightweight event handling task manager.
+A Particle library containing the ES_Framework, a lightweight event handling task manager.
 
-## Getting started with the ES_FrameworkCpp
+## Getting started with the ES_Framework
 
 ### Installing the Framework
 The library can be installed to a project through the Particle CLI or the
 Particle Workbench in VSCode. 
 ```bash
 # installing via the CLI
-$ particle library add ES_FrameworkCpp     # add the latest version to the project
-$ particle library add ES_FrameworkCpp@0.0.4    # adds version 0.0.4 to the project
+$ particle library add ES_Framework     # add the latest version to the project
+$ particle library add ES_Framework@0.0.4    # adds version 0.0.4 to the project
 ```
 
 ### Example Usage
 To get started, check out the example usage in the [/example/usage](examples/usage) 
 folder. To compile the example, follow the instructions at the top of the .ino file. 
 
-## What is the ES_FrameworkCpp?
+## What is the ES_Framework?
 ### Overview
 
-The ES_FrameworkCpp (the "framework") is a Events and Services event handler that serves
+The ES_Framework (the "framework") is a Events and Services event handler that serves
 as a lightweight task manager. This implementation is meant to be run on top of 
 the Particle DeviceOS, augmenting the Arduino-like Setup() and Loop() structure
 of the Particle development environment without having to resort to multi-threading. 
@@ -101,7 +101,7 @@ struct ES_Event {
 
 ## Building an Application Using ES_Framework_Cpp 
 To get started from a blank project, start with these steps:
-1. Add "ES_FrameworkCpp.h" to your .ino file
+1. Add "ES_Framework.h" to your .ino file
 2. Add empty service and checker arrays 
 3. Instantiate ServiceScheduler by passing the service, event-checker, and 
 timeout information. 
@@ -110,7 +110,7 @@ timeout information.
 
 ```cpp
 /************** example.ino ***********/
-#include "ES_FrameworkCpp.h"
+#include "ES_Framework.h"
 
 #define RUN_LOOP_BREAK_TIMEOUT_MS 1000
 Service* services[] = {};       // add empty service array
@@ -134,7 +134,7 @@ ExampleService2, let's build out our .ino file a little more:
 
 ```cpp
 /************** example.ino ***********/
-#include "ES_FrameworkCpp.h"
+#include "ES_Framework.h"
 #include "ExampleService1.h"    // include the two service headers
 #include "ExampleService2.h"
 
@@ -432,7 +432,7 @@ The benefit of this framework being in C++ is the ability to use object-oriented
 design, especially inheritance, to simplify services and reduce the boilerplate
 code necessary to organize a group of services together. 
 
-One challenge of object-oriented programming, and therefore of ES_FrameworkCpp, 
+One challenge of object-oriented programming, and therefore of ES_Framework, 
 is managing interdependent classes. 
 
 For example, how do we post an event from an ExampleService1 object to an 

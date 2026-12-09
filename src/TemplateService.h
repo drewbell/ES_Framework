@@ -13,7 +13,7 @@
 #define _TEMPLATE_SERVICE_H
 
 #include "Particle.h"
-#include "ES_FrameworkCpp.h"
+#include "ES_Framework.h"
 #include "ES_DeferRecall.h"
 
 // Automatically resolves to:
