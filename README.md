@@ -690,3 +690,4 @@ Thanks also to Alan Burlison, whose blog post was a great help in getting the
 C++ framework off the ground. 
 
 ## LICENSE
+Please see LICENSE file in the project root.
