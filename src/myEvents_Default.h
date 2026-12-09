@@ -11,6 +11,11 @@
 #ifndef _MY_EVENTS_DEFAULT_H
 #define _MY_EVENTS_DEFAULT_H
 
+// show compiler warning if default events are being used
+#define DO_PRAGMA(x) _Pragma(#x)
+#define WARNING(msg) DO_PRAGMA(GCC warning msg)
+WARNING("myEvents.h is not found, falling back to myEvents_Default.h within ES_Framework library")
+
 // Name/define the events of interest
 // Universal events occupy the lowest entries, followed by user-defined events
 
