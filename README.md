@@ -71,16 +71,16 @@ the same way.
 
 Here is a flowchart showing the logic of how code flows the the framework:
 
-<img src="./readme/es_framework_cpp_flowchart.png" alt="ES Framework Cpp Flowchart" 
+<img src="./readme_files/es_framework_cpp_flowchart.png" alt="ES Framework Cpp Flowchart" 
  width="85%" height="85%" title="ES Framework Cpp Flowchart">
 
 ### Structure of a Service 
 
 A service template that contains standard interface components:
-    * init(): an initialization function that the framework calls at bootup
-    * post(): a way to send a message to this service
-    * run(): a function the framework will run when it has an event for the service
-    * Event Queue: events posted go to the service's queue
+* init(): an initialization function that the framework calls at bootup
+* post(): a way to send a message to this service
+* run(): a function the framework will run when it has an event for the service
+* Event Queue: events posted go to the service's queue
 
 A program using the framework has one or more services
 
@@ -544,7 +544,7 @@ class ExampleService1: public Service, public EventChecker {
 ### State Machines and Hierarchical State Machines
 State machines are an incredibly powerful way to program embedded systems, and the Events and Services framework is built to allow easy implementation of event-based state machines. However, not all services need to be state machines. Here is what the different ways to organize code are and how they compare:
 #### Modules
-These are normal collections of C++ code that are not built using any of the Framework structors or classes.
+These are normal collections of C++ code that are not built using any of the Framework structures or classes.
 #### Services
 Services are built upon the Service class. They accept events through their post() function and handle them in their run() function, the latter of which generally has a switch case to respond to the events as necessary.
 #### State Machine
@@ -603,7 +603,7 @@ Because the responsibilties of the top level of an HSM differ from the lower lev
             2. sets currentState was the previously specified nextState
             3. recursively calls runSM() with the entryEvent, either ES_ENTRY or
                ES_ENTRY_HISTORY
-        3. QUESTION: when shoiuld makeTransition be set to true?? 
+        3. QUESTION: when should makeTransition be set to true?? 
         2. startSM() is called for lower-level SMs that run in this state
             3. repeat startSM() for any concurrent lower-level SMs
     * Focus: Enter - Entering a State
@@ -677,7 +677,7 @@ by Alan Burlison.
 
 ## Contributing
 
-To contribute to this library, contact drew@amber.ag.
+To contribute to this library, visit the repository at https://github.com/drewbell/ES_Framework. 
 
 ## Acknowledgements
 
@@ -687,7 +687,9 @@ or paraphrased from his description of the similar ME218 framework as described 
 the UVFrameworkTemplateV02 Generation 2.3 document "The Events and Services Framework".
 
 Thanks also to Alan Burlison, whose blog post was a great help in getting the 
-C++ framework off the ground. 
+C++ framework off the ground.
+
+And a big thanks to Amber Agriculture, Inc. for allowing this work to be published.
 
 ## LICENSE
-Please see LICENSE file in the project root.
+See LICENSE file in the project root.
