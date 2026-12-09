@@ -27,7 +27,7 @@
     #include "myEvents_Default.h"
   #endif
 #else
-  #include "myEvents_Default.h"
+  #include "myEvents.h"
 #endif
 
 typedef enum { InitialState, StateA, StateB} TemplateState_t;

@@ -33,7 +33,7 @@
     #include "myEvents_Default.h"
   #endif
 #else
-  #include "myEvents_Default.h"
+  #include "myEvents.h"
 #endif
 
 class HSM_Service : public Service, public HSM {

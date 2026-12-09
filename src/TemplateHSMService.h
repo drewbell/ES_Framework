@@ -30,7 +30,7 @@
     #include "myEvents_Default.h"
   #endif
 #else
-  #include "myEvents_Default.h"
+  #include "myEvents.h"
 #endif
 typedef enum {
     HSM_Service_LED_OFF,

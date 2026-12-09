@@ -24,7 +24,7 @@
     #include "myEvents_Default.h"
   #endif
 #else
-  #include "myEvents_Default.h"
+  #include "myEvents.h"
 #endif
 
 SYSTEM_THREAD(ENABLED);
