@@ -5,3 +5,4 @@ project.properties
 src/myEvents.h
 *.exe
 target/*
+examples/usage/es_framework_example.cpp
