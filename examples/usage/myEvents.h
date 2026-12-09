@@ -4,14 +4,8 @@
  * SPDX-License-Identifier: MIT
  */
 
-#ifndef _MY_EVENTS_EXAMPLE_H
-#define _MY_EVENTS_EXAMPLE_H
-
-//#define EXAMPLE_EVENTS    // <--- Uncomment this to use the example events,
-                            // otherwise these events can disrupt the library
-                            // client event preprocessing
-
-#ifdef EXAMPLE_EVENTS
+#ifndef _EXAMPLE_EVENTS_H
+#define _EXAMPLE_EVENTS_H
 
 /****************************************************************************/
 // Name/define the events of interest
@@ -31,6 +25,4 @@ typedef enum {  ES_NO_EVENT = 0,
 
 typedef enum {  TIMER_LED_BLINK = 0 } TimerParam_t;
 
-#endif      // EXAMPLE_EVENTS
-
-#endif      // _MY_EVENTS_EXAMPLE_H
+#endif      // _EXAMPLE_EVENTS_H

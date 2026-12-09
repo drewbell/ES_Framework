@@ -3,14 +3,13 @@
  * SPDX-FileCopyrightText: 2026 Drew Bell
  * SPDX-License-Identifier: MIT
  *
- * THIS IS AN EXAMPLE ONLY. COPY INTO YOUR OWN FILE NAMED myEvents.h
- * PLACED IN THE SAME SOURCE FILE AS THE .INO FILE
+ * These are example events. They are used if myEvents.h is not provided by
+ * the application. In your application, you should create your own myEvents.h.
  */
 
 
-/*
-#ifndef _MY_EVENTS_H
-#define _MY_EVENTS_H
+#ifndef _MY_EVENTS_DEFAULT_H
+#define _MY_EVENTS_DEFAULT_H
 
 // Name/define the events of interest
 // Universal events occupy the lowest entries, followed by user-defined events
@@ -31,4 +30,3 @@ typedef enum {  ES_NO_EVENT = 0,
 typedef enum {  TIMER_LED_BLINK = 0 } TimerParam_t;
 
 #endif      // _MY_EVENTS_H
-*/

@@ -17,11 +17,24 @@
 #define _ES_HSM_SERVICE_H
 
 #include "Particle.h"
-#include "myEvents.h"
 #include "ES_Event.h"
 #include "ES_Service.h"
 #include "ES_HSM.h"
 #include "string.h"
+
+// Automatically resolves to:
+// 1. examples/usage/myEvents.h (when building the example)
+// 2. MyProject/src/myEvents.h (when an app provides its own)
+// 3. Fallback defaults (if an app doesn't create one)
+#if defined(__has_include)
+  #if __has_include("myEvents.h")
+    #include "myEvents.h"
+  #else
+    #include "myEvents_Default.h"
+  #endif
+#else
+  #include "myEvents_Default.h"
+#endif
 
 class HSM_Service : public Service, public HSM {
     public:
@@ -34,4 +47,4 @@ class HSM_Service : public Service, public HSM {
 
 };
 
-#endif    // _ES_TOP_HSM_H
+#endif    // _ES_HSM_SERVICE_H

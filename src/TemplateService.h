@@ -14,8 +14,21 @@
 
 #include "Particle.h"
 #include "ES_FrameworkCpp.h"
-#include "myEvents.h"
 #include "ES_DeferRecall.h"
+
+// Automatically resolves to:
+// 1. examples/usage/myEvents.h (when building the example)
+// 2. MyProject/src/myEvents.h (when an app provides its own)
+// 3. Fallback defaults (if an app doesn't create one)
+#if defined(__has_include)
+  #if __has_include("myEvents.h")
+    #include "myEvents.h"
+  #else
+    #include "myEvents_Default.h"
+  #endif
+#else
+  #include "myEvents_Default.h"
+#endif
 
 typedef enum { InitialState, StateA, StateB} TemplateState_t;
 
